@@ -817,7 +817,7 @@ public function move_to_prospect($id)
 }
 
 
-public function st_chang($id,$st){
+public function st_chang($id,$st=''){
 
 	
 
@@ -3392,7 +3392,7 @@ if($entries=='all'){
       ->orderBy('id', 'desc')
                     ->findAll(),
 			'pager' => $Prospect->pager,
-			
+			'entries' => $entries,
 		];
 
 		return view('admin/client/view_client_all',$data);
@@ -14776,12 +14776,11 @@ $message1 = preg_replace('/\\\\/', '', $message);
 			 $agent_status=$data['daily_mail_send']['0']['agent_status'];
 			 $admin_status=$data['daily_mail_send']['0']['admin_status'];
 			 $voice=$data['daily_mail_send']['0']['news_image1'];
-			 $image=$data['daily_mail_send']['0']['news_image'];
-				
+
 				$From="Immigration Enquiry records-".$name." ";
 					 $emaill="apps@siaimmigration.com";
 					//$subject  = "".ucfirst($cs).",id-".$dell.",Name-".$name."";
-					$subject  = "Name ".$name."-Id".$id."-New Admission:-".$dd."Dropped/Delete";	
+					$subject  = "Name ".$name."-Id".$id."-New Admission:-".($dd ?? '')."Dropped/Delete";
 					//$subject  = "Lended  Application Fee";						
 					$headers  = "MIME-Version: 1.0\r\n";
  					$headers .= "Content-type: text/html; charset=iso-8859-1\r\n"; 					
@@ -14819,12 +14818,12 @@ $message1 = preg_replace('/\\\\/', '', $message);
     $email1->setCC($cc);
     $email1->setReplyTo($emaill);
     $email1->setSubject($subject);
-    $email1->setMessage($message1);
+    $email1->setMessage($message);
     $email1->send();
-	
-				
-				
-				
+
+
+
+
 			    $del=$Imm->where('id', (int) $id)->delete();
 		if($page==''){
 			$url = 'Siaportal/view_canada_inquiries';
@@ -14871,12 +14870,11 @@ $message1 = preg_replace('/\\\\/', '', $message);
 			 $agent_status=$data['daily_mail_send']['0']['agent_status'];
 			 $admin_status=$data['daily_mail_send']['0']['admin_status'];
 			 $voice=$data['daily_mail_send']['0']['news_image1'];
-			 $image=$data['daily_mail_send']['0']['news_image'];
-				
+
 				$From="Immigration Enquiry records-".$name." ";
 					 $emaill="apps@siaimmigration.com";
-				
-					$subject  = "Name ".$name."-Id".$id."-New Admission:-".$dd."Appointment Scheduled/ Delete";	
+
+					$subject  = "Name ".$name."-Id".$id."-New Admission:-".($dd ?? '')."Appointment Scheduled/ Delete";
 										
 					$headers  = "MIME-Version: 1.0\r\n";
  					$headers .= "Content-type: text/html; charset=iso-8859-1\r\n"; 					

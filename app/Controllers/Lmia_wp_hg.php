@@ -34,6 +34,10 @@ public function edit_lmia_wp_high_wage($category,$id,$sid){
 
 
 if ($this->request->is('post')){
+	// PHP 8: these were not always set in this function -> "Undefined variable" -> Whoops page
+	$fee_receipt = null; $sub_confim = null; $int_req_upload = null; $int_sub_to_ircc = null; $refusal_letter = null; $approval_letter = null;
+	$assign_to = $this->request->getPost('assign_to');
+	$invitation_date_final = $this->request->getPost('invitation_date_final');
 
 
 	 if($img = $this->request->getFile('upload_doc'))
@@ -391,18 +395,20 @@ if($stt=='460') {
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                         $cmobile= $data['pm']['0']['number'];
-                         $email= $data['pm']['0']['email'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                         $cmobile= $data['pm']['0']['number'] ?? '';
+                         $email= $data['pm']['0']['email'] ?? '';
                    
 
-                         $iggd= $data['pm']['0']['id'];
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
 //$exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
     $assign_to = $this->request->getPost('assign_to');
 
@@ -410,9 +416,9 @@ $ssid= $data['sia_app']['0']['siaportalid'];
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
 
-                         $tmobile= $data['tm']['0']['mobile_no'];
+                         $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -444,17 +450,19 @@ assign_team_member($name,$fname,$tmobile,$cmobile,$email);
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                         $cmobile= $data['pm']['0']['number'];
-                          $email= $data['pm']['0']['email'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                         $cmobile= $data['pm']['0']['number'] ?? '';
+                          $email= $data['pm']['0']['email'] ?? '';
 
-                         $iggd= $data['pm']['0']['id'];
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
 $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
 $app_recv = $this->request->getPost('app_recv');
 $study_permit_exp = $this->request->getPost('study_permit_exp');
@@ -464,9 +472,9 @@ $study_permit_exp = $this->request->getPost('study_permit_exp');
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $tname= $data['tm']['0']['firstname'];
+                        $tname= $data['tm']['0']['firstname'] ?? '';
 
-                         $tmobile= $data['tm']['0']['mobile_no'];
+                         $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                         // $iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -494,17 +502,19 @@ else if($stt=='462') {
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                         $cmobile= $data['pm']['0']['number'];
-                          $email= $data['pm']['0']['email'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                         $cmobile= $data['pm']['0']['number'] ?? '';
+                          $email= $data['pm']['0']['email'] ?? '';
 
-                         $iggd= $data['pm']['0']['id'];
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
 $info_doc_req_date = $this->request->getPost('info_doc_req_date');
     $feerp = $this->request->getPost('feerp');
      $doc_await_note = $this->request->getPost('doc_await_note');
@@ -513,9 +523,9 @@ $assign_to = $this->request->getPost('assign_to');
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
 
-                         $tmobile= $data['tm']['0']['mobile_no'];
+                         $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -540,17 +550,19 @@ if($stt=='463') {
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];                       
- 						$cmobile= $data['pm']['0']['number'];
- 						$email= $data['pm']['0']['email'];
+                        $name= $data['pm']['0']['heading'] ?? '';                       
+ 						$cmobile= $data['pm']['0']['number'] ?? '';
+ 						$email= $data['pm']['0']['email'] ?? '';
 
-                         $iggd= $data['pm']['0']['id'];
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
 //$exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
    $assign_to = $this->request->getPost('assign_to');
 
@@ -558,8 +570,8 @@ $ssid= $data['sia_app']['0']['siaportalid'];
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
-                          $tmobile= $data['tm']['0']['mobile_no'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
+                          $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -595,17 +607,19 @@ advertisement_started_client_mail_sms($name,$fname,$tmobile,$cmobile,$email);
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                        $cmobile= $data['pm']['0']['number'];
-                        $email= $data['pm']['0']['email'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
 
-                         $iggd= $data['pm']['0']['id'];
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
 //$exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
    $assign_to = $this->request->getPost('assign_to');
 
@@ -613,8 +627,8 @@ $ssid= $data['sia_app']['0']['siaportalid'];
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
-                         $tmobile= $data['tm']['0']['mobile_no'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
+                         $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -641,17 +655,19 @@ documents_awaiting_for_submission_client_mail_sms($name,$fname,$tmobile,$cmobile
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                        $cmobile= $data['pm']['0']['number'];
-                        $email= $data['pm']['0']['email'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
 
-                         $iggd= $data['pm']['0']['id'];
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
 $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
     $assign_to = $this->request->getPost('assign_to');
 
@@ -659,8 +675,8 @@ $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
-                          $tmobile= $data['tm']['0']['mobile_no'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
+                          $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -694,16 +710,16 @@ advertisement_started_client_mail_sms($name,$fname,$tmobile,$cmobile,$email);
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                         $iggd= $data['pm']['0']['id'];
-                         $email= $data['pm']['0']['email'];
-                         $cmobile=$data['pm']['0']['number'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                         $email= $data['pm']['0']['email'] ?? '';
+                         $cmobile=$data['pm']['0']['number'] ?? '';
 
 $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
     $assign_to = $this->request->getPost('assign_to');
@@ -712,8 +728,8 @@ $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
-                        $tmobile= $data['tm']['0']['mobile_no'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
+                        $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -748,16 +764,16 @@ application_submitted_mail_to_client($name,$fname,$tmobile,$cmobile,$email);
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                         $iggd= $data['pm']['0']['id'];
-                         $email= $data['pm']['0']['email'];
-                         $cmobile=$data['pm']['0']['number'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                         $email= $data['pm']['0']['email'] ?? '';
+                         $cmobile=$data['pm']['0']['number'] ?? '';
 
 $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
     $assign_to = $this->request->getPost('assign_to');
@@ -766,8 +782,8 @@ $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
-                        $tmobile= $data['tm']['0']['mobile_no'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
+                        $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -797,16 +813,16 @@ LMIA_number_received_client_mail_sms($name,$fname,$tmobile,$cmobile,$email);
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                         $iggd= $data['pm']['0']['id'];
-                         $email= $data['pm']['0']['email'];
-                         $cmobile=$data['pm']['0']['number'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                         $email= $data['pm']['0']['email'] ?? '';
+                         $cmobile=$data['pm']['0']['number'] ?? '';
 
 $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
     $assign_to = $this->request->getPost('assign_to');
@@ -815,8 +831,8 @@ $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
-                        $tmobile= $data['tm']['0']['mobile_no'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
+                        $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -845,16 +861,16 @@ interview_ADR_requested_client_mail_sms($name,$fname,$tmobile,$cmobile,$email);
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                         $iggd= $data['pm']['0']['id'];
-                         $email= $data['pm']['0']['email'];
-                         $cmobile=$data['pm']['0']['number'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                         $email= $data['pm']['0']['email'] ?? '';
+                         $cmobile=$data['pm']['0']['number'] ?? '';
 
 $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
     $assign_to = $this->request->getPost('assign_to');
@@ -863,8 +879,8 @@ $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
-                        $tmobile= $data['tm']['0']['mobile_no'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
+                        $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -893,17 +909,19 @@ interview_ADR_completed_client_mail_sms($name,$fname,$tmobile,$cmobile,$email);
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                        $cmobile= $data['pm']['0']['number'];
-                        $email= $data['pm']['0']['email'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
 
-                         $iggd= $data['pm']['0']['id'];
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
 $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
     $assign_to = $this->request->getPost('assign_to');
 
@@ -911,8 +929,8 @@ $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
-                          $tmobile= $data['tm']['0']['mobile_no'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
+                          $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -951,14 +969,16 @@ advertisement_started_client_mail_sms($name,$fname,$tmobile,$cmobile,$email);
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                         $iggd= $data['pm']['0']['id'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
 $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
     $assign_to = $this->request->getPost('assign_to');
 
@@ -966,7 +986,8 @@ $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
+                        $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -1011,14 +1032,16 @@ if($stt=='234') {
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                         $iggd= $data['pm']['0']['id'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
 $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
     $assign_to = $this->request->getPost('assign_to');
 
@@ -1026,7 +1049,8 @@ $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
+                        $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -1172,6 +1196,10 @@ public function edit_lmia_wp_high_wage_new($category,$id,$sid){
 
 
 if ($this->request->is('post')){
+	// PHP 8: these were not always set in this function -> "Undefined variable" -> Whoops page
+	$fee_receipt = null; $sub_confim = null; $int_req_upload = null; $int_sub_to_ircc = null; $refusal_letter = null; $approval_letter = null;
+	$assign_to = $this->request->getPost('assign_to');
+	$invitation_date_final = $this->request->getPost('invitation_date_final');
 
 
 	 if($img = $this->request->getFile('upload_doc'))
@@ -1408,18 +1436,20 @@ if($stt=='460') {
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                         $cmobile= $data['pm']['0']['number'];
-                         $email= $data['pm']['0']['email'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                         $cmobile= $data['pm']['0']['number'] ?? '';
+                         $email= $data['pm']['0']['email'] ?? '';
                    
 
-                         $iggd= $data['pm']['0']['id'];
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
 //$exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
     $assign_to = $this->request->getPost('assign_to');
 
@@ -1427,9 +1457,9 @@ $ssid= $data['sia_app']['0']['siaportalid'];
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
 
-                         $tmobile= $data['tm']['0']['mobile_no'];
+                         $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -1461,17 +1491,19 @@ assign_team_member($name,$fname,$tmobile,$cmobile,$email);
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                         $cmobile= $data['pm']['0']['number'];
-                          $email= $data['pm']['0']['email'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                         $cmobile= $data['pm']['0']['number'] ?? '';
+                          $email= $data['pm']['0']['email'] ?? '';
 
-                         $iggd= $data['pm']['0']['id'];
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
 $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
 $app_recv = $this->request->getPost('app_recv');
 $study_permit_exp = $this->request->getPost('study_permit_exp');
@@ -1481,9 +1513,9 @@ $study_permit_exp = $this->request->getPost('study_permit_exp');
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $tname= $data['tm']['0']['firstname'];
+                        $tname= $data['tm']['0']['firstname'] ?? '';
 
-                         $tmobile= $data['tm']['0']['mobile_no'];
+                         $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                         // $iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -1511,17 +1543,19 @@ else if($stt=='462') {
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                         $cmobile= $data['pm']['0']['number'];
-                          $email= $data['pm']['0']['email'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                         $cmobile= $data['pm']['0']['number'] ?? '';
+                          $email= $data['pm']['0']['email'] ?? '';
 
-                         $iggd= $data['pm']['0']['id'];
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
 $info_doc_req_date = $this->request->getPost('info_doc_req_date');
     $feerp = $this->request->getPost('feerp');
      $doc_await_note = $this->request->getPost('doc_await_note');
@@ -1530,9 +1564,9 @@ $assign_to = $this->request->getPost('assign_to');
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
 
-                         $tmobile= $data['tm']['0']['mobile_no'];
+                         $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -1557,17 +1591,19 @@ if($stt=='463') {
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];                       
- 						$cmobile= $data['pm']['0']['number'];
- 						$email= $data['pm']['0']['email'];
+                        $name= $data['pm']['0']['heading'] ?? '';                       
+ 						$cmobile= $data['pm']['0']['number'] ?? '';
+ 						$email= $data['pm']['0']['email'] ?? '';
 
-                         $iggd= $data['pm']['0']['id'];
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
 //$exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
    $assign_to = $this->request->getPost('assign_to');
 
@@ -1575,8 +1611,8 @@ $ssid= $data['sia_app']['0']['siaportalid'];
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
-                          $tmobile= $data['tm']['0']['mobile_no'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
+                          $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -1612,17 +1648,19 @@ advertisement_started_client_mail_sms($name,$fname,$tmobile,$cmobile,$email);
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                        $cmobile= $data['pm']['0']['number'];
-                        $email= $data['pm']['0']['email'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
 
-                         $iggd= $data['pm']['0']['id'];
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
 //$exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
    $assign_to = $this->request->getPost('assign_to');
 
@@ -1630,8 +1668,8 @@ $ssid= $data['sia_app']['0']['siaportalid'];
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
-                         $tmobile= $data['tm']['0']['mobile_no'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
+                         $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -1658,17 +1696,19 @@ documents_awaiting_for_submission_client_mail_sms($name,$fname,$tmobile,$cmobile
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                        $cmobile= $data['pm']['0']['number'];
-                        $email= $data['pm']['0']['email'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
 
-                         $iggd= $data['pm']['0']['id'];
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
 $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
     $assign_to = $this->request->getPost('assign_to');
 
@@ -1676,8 +1716,8 @@ $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
-                          $tmobile= $data['tm']['0']['mobile_no'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
+                          $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -1711,16 +1751,16 @@ advertisement_started_client_mail_sms($name,$fname,$tmobile,$cmobile,$email);
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                         $iggd= $data['pm']['0']['id'];
-                         $email= $data['pm']['0']['email'];
-                         $cmobile=$data['pm']['0']['number'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                         $email= $data['pm']['0']['email'] ?? '';
+                         $cmobile=$data['pm']['0']['number'] ?? '';
 
 $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
     $assign_to = $this->request->getPost('assign_to');
@@ -1729,8 +1769,8 @@ $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
-                        $tmobile= $data['tm']['0']['mobile_no'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
+                        $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -1765,16 +1805,16 @@ application_submitted_mail_to_client($name,$fname,$tmobile,$cmobile,$email);
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                         $iggd= $data['pm']['0']['id'];
-                         $email= $data['pm']['0']['email'];
-                         $cmobile=$data['pm']['0']['number'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                         $email= $data['pm']['0']['email'] ?? '';
+                         $cmobile=$data['pm']['0']['number'] ?? '';
 
 $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
     $assign_to = $this->request->getPost('assign_to');
@@ -1783,8 +1823,8 @@ $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
-                        $tmobile= $data['tm']['0']['mobile_no'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
+                        $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -1814,16 +1854,16 @@ LMIA_number_received_client_mail_sms($name,$fname,$tmobile,$cmobile,$email);
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                         $iggd= $data['pm']['0']['id'];
-                         $email= $data['pm']['0']['email'];
-                         $cmobile=$data['pm']['0']['number'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                         $email= $data['pm']['0']['email'] ?? '';
+                         $cmobile=$data['pm']['0']['number'] ?? '';
 
 $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
     $assign_to = $this->request->getPost('assign_to');
@@ -1832,8 +1872,8 @@ $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
-                        $tmobile= $data['tm']['0']['mobile_no'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
+                        $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -1862,16 +1902,16 @@ interview_ADR_requested_client_mail_sms($name,$fname,$tmobile,$cmobile,$email);
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                         $iggd= $data['pm']['0']['id'];
-                         $email= $data['pm']['0']['email'];
-                         $cmobile=$data['pm']['0']['number'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                         $email= $data['pm']['0']['email'] ?? '';
+                         $cmobile=$data['pm']['0']['number'] ?? '';
 
 $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
     $assign_to = $this->request->getPost('assign_to');
@@ -1880,8 +1920,8 @@ $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
-                        $tmobile= $data['tm']['0']['mobile_no'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
+                        $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -1910,17 +1950,19 @@ interview_ADR_completed_client_mail_sms($name,$fname,$tmobile,$cmobile,$email);
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                        $cmobile= $data['pm']['0']['number'];
-                        $email= $data['pm']['0']['email'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
 
-                         $iggd= $data['pm']['0']['id'];
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
 $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
     $assign_to = $this->request->getPost('assign_to');
 
@@ -1928,8 +1970,8 @@ $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
-                          $tmobile= $data['tm']['0']['mobile_no'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
+                          $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -1968,14 +2010,16 @@ advertisement_started_client_mail_sms($name,$fname,$tmobile,$cmobile,$email);
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                         $iggd= $data['pm']['0']['id'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
 $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
     $assign_to = $this->request->getPost('assign_to');
 
@@ -1983,7 +2027,8 @@ $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
+                        $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 
@@ -2028,14 +2073,16 @@ if($stt=='234') {
 		//$data['team'] = $Team->getpost();
 		$data['sia_app'] = $CC->where('id',$id)
                    ->findAll();
-$ssid= $data['sia_app']['0']['siaportalid'];
+$ssid= $data['sia_app']['0']['siaportalid'] ?? '';
 
 	$PM = new Prospect_model(); 
 		//$data['team'] = $Team->getpost();
 		$data['pm'] = $PM->where('id',$ssid)
                    ->findAll();
-                        $name= $data['pm']['0']['heading'];
-                         $iggd= $data['pm']['0']['id'];
+                        $name= $data['pm']['0']['heading'] ?? '';
+                         $iggd= $data['pm']['0']['id'] ?? '';
+                        $email= $data['pm']['0']['email'] ?? '';
+                        $cmobile= $data['pm']['0']['number'] ?? '';
 $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
     $assign_to = $this->request->getPost('assign_to');
 
@@ -2043,7 +2090,8 @@ $exp_date_to_apply = $this->request->getPost('exp_date_to_apply');
 		//$data['team'] = $Team->getpost();
 		$data['tm'] = $TM->where('id',$assign_to)
                    ->findAll();
-                        $fname= $data['tm']['0']['firstname'];
+                        $fname= $data['tm']['0']['firstname'] ?? '';
+                        $tmobile= $data['tm']['0']['mobile_no'] ?? '';
                          //$iggd= $data['pm']['0']['id'];
                       //exit();
 

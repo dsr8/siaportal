@@ -257,7 +257,7 @@ class Client_application_model extends Model {
      public function getPaginatedAppFinder($start, $length, $searchValue)
   {
       $builder = $this->db->table('client_application')
-          ->select("client_application.*, category.category as ct, type_client.type as ty, status.app_status as st, client_prospect.heading as name, CONCAT(tm.firstname, ' ', tm.lastname) as team_member_name, client_application.assign_to as team_member_col", false)
+          ->select("tbl_client_application.*, tbl_category.category as ct, tbl_type_client.type as ty, tbl_status.app_status as st, tbl_client_prospect.heading as name, CONCAT(tm.firstname, ' ', tm.lastname) as team_member_name, tbl_client_application.assign_to as team_member_col", false)
           ->join('client_prospect', 'client_prospect.id = client_application.siaportalid', 'left')
           ->join('reg as tm', 'tm.id = client_application.assign_to', 'left')
           ->join('category', 'category.id = client_application.category', 'left')
