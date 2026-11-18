@@ -18,7 +18,7 @@ class Declaration_model extends Model
         'client_initials', 'client_initials_type', 'client_typed_initials',
         'consent_accepted', 'client_signed_at', 'client_signed_ip',
         'client_signed_device', 'client_signed_browser',
-        'declined_at', 'decline_reason', 'pdf_path',
+        'declined_at', 'decline_reason', 'pdf_path', 'declaration_note',
     ];
 
     // Atomically transitions the declaration to 'signed' only if it's still actionable
@@ -139,6 +139,16 @@ class Declaration_model extends Model
             ->orderBy('a.id', 'desc')
             ->limit($perPage, ($page - 1) * $perPage)
             ->get()->getResultArray();
+    }
+
+    // Staff's free-text dashboard note. Saved on its own, at any status (internal note, not
+    // part of the signed document). Returns false when the row doesn't exist.
+    public function saveNote(int $id, ?string $note): bool
+    {
+        if ($this->builder()->where('id', $id)->countAllResults() === 0) {
+            return false;
+        }
+        return (bool) $this->builder()->where('id', $id)->update(['declaration_note' => $note]);
     }
 
     public function findByToken(string $token): ?array

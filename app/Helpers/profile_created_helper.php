@@ -4,7 +4,7 @@ function profile_created_client_mail_sms($name,$tname,$tmobile,$cmobile,$email){
 
 
 					$From="Sia Immigration";
-					$ee = session()->get('email');
+					$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					//$subject  = "New Job Available -".ucfirst($type).",Date-".date('d/m/Y')."";

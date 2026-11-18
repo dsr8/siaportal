@@ -1,0 +1,185 @@
+<?php
+// Shared page top for every Send Newsletter screen. Look and colours follow the
+// Agreement / Declaration dashboards (red #e23b3b accent, white cards, coloured left borders).
+// Vars: $title (string), $active (dashboard|contacts|imports|groups)
+$active = $active ?? '';
+$nlTabs = [
+    'dashboard' => ['Dashboard', 'send_news_latter/dashboard'],
+    'contacts'  => ['Contacts', 'send_news_latter/contacts'],
+    'imports'   => ['Import', 'send_news_latter/imports'],
+    'groups'    => ['Groups', 'send_news_latter/groups'],
+    'sync'      => ['Contact Sync', 'send_news_latter/sync'],
+];
+
+if (!function_exists('nl_icon')) {
+    // Small inline SVG icons (same stroke style as the Declaration dashboard).
+    function nl_icon(string $name): string
+    {
+        $p = [
+            'check'   => '<path d="M5 13l4 4L19 7"/>',
+            'clock'   => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+            'user'    => '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+            'minus'   => '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
+            'x'       => '<path d="M18 6 6 18M6 6l12 12"/>',
+            'alert'   => '<path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17.5v.5"/>',
+            'users'   => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+            'file'    => '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>',
+            'plus'    => '<path d="M12 5v14M5 12h14"/>',
+            'edit'    => '<path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+            'mail'    => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+            'copy'    => '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+        ];
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' . ($p[$name] ?? '') . '</svg>';
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <title><?php echo esc($title ?? 'Send Newsletter'); ?> - Siaportal</title>
+        <link href="<?php echo base_url();?>/public/dist/css/styles.css" rel="stylesheet" />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.11.2/js/all.min.js" crossorigin="anonymous"></script>
+        <link href="//netdna.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap.min.css" rel="stylesheet">
+        <style>
+            .nl { font-family: 'Segoe UI', Arial, sans-serif; color: #1f2430; padding-top: 6px; padding-bottom: 30px; }
+            .nl * { box-sizing: border-box; }
+            .nl a { text-decoration: none; }
+
+            /* ── Page title: red gradient icon box, like Declaration ── */
+            .nl-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
+            .nl-head > div:first-child { position: relative; padding-left: 54px; min-height: 42px; display: flex; flex-direction: column; justify-content: center; }
+            .nl-head > div:first-child::before {
+                content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+                width: 42px; height: 42px; border-radius: 12px; background-color: #e23b3b;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 2 11 13'/%3E%3Cpath d='M22 2 15 22l-4-9-9-4Z'/%3E%3C/svg%3E"), linear-gradient(135deg,#e23b3b,#c92f2f);
+                background-repeat: no-repeat; background-position: center, center; background-size: 20px 20px, cover;
+                box-shadow: 0 6px 14px rgba(226,59,59,0.28);
+            }
+            .nl-head h1 { font-size: 21px; font-weight: 800; margin: 0; color: #1f2430 !important; line-height: 1.2; background: none !important; -webkit-text-fill-color: #1f2430; }
+            .nl-head p { font-size: 12.5px; color: #9aa0aa; margin: 2px 0 0; }
+            .nl-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+            .nl-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e6e8eb; margin-bottom: 20px; flex-wrap: wrap; }
+            .nl-tabs a { padding: 9px 16px; font-size: 13.5px; font-weight: 700; color: #6b7280; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+            .nl-tabs a:hover { color: #1f2430; }
+            .nl-tabs a.on { color: #e23b3b; border-bottom-color: #e23b3b; }
+
+            /* ── Buttons ── */
+            .nl-btn { display: inline-flex; align-items: center; gap: 7px; background: #fff; color: #6b7280; border: 1px solid #e6e8eb; border-radius: 10px; padding: 10px 16px; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease; }
+            .nl-btn:hover { background: #f8f9fb; color: #1f2430; border-color: #d8dce1; }
+            .nl-btn-primary { background: #e23b3b; border-color: #e23b3b; color: #fff; box-shadow: 0 6px 14px rgba(226,59,59,0.28); }
+            .nl-btn-primary:hover { background: #c92f2f; border-color: #c92f2f; color: #fff; transform: translateY(-1px); }
+            .nl-btn-outline { background: #fff; border: 1.5px solid #e23b3b; color: #e23b3b; }
+            .nl-btn-outline:hover { background: #fdf1f1; color: #e23b3b; border-color: #e23b3b; }
+            .nl-btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; box-shadow: none; }
+            .nl-btn[disabled] { opacity: .6; cursor: not-allowed; transform: none; }
+
+            .nl-flash { padding: 12px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 600; margin-bottom: 18px; }
+            .nl-flash-success { background: #e8f8ee; color: #1e7e42; }
+            .nl-flash-error { background: #fdecec; color: #c0392b; }
+
+            .nl-card { background: #fff; border-radius: 14px; padding: 18px 20px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(20,20,43,0.05); }
+            .nl-card h3 { font-size: 15px; font-weight: 800; margin: 0 0 14px; color: #1f2430; }
+            .nl-muted { color: #9aa0aa; font-size: 12.5px; }
+
+            /* ── Stat cards (same as dc-stat-card) ── */
+            .nl-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-bottom: 24px; }
+            .nl-stat { background: #fff; border-radius: 14px; padding: 18px 20px; border-left: 4px solid #9aa0aa; box-shadow: 0 2px 10px rgba(20,20,43,0.05); display: flex; align-items: center; gap: 14px; color: inherit; transition: transform .15s ease, box-shadow .15s ease; }
+            a.nl-stat:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(20,20,43,0.09); color: inherit; }
+            .nl-stat .ic { width: 40px; height: 40px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+            .nl-stat .ic svg { width: 19px; height: 19px; }
+            .nl-stat .v { font-size: 25px; font-weight: 800; line-height: 1.1; }
+            .nl-stat .l { font-size: 12.5px; color: #6b7280; margin-top: 3px; font-weight: 600; }
+
+            /* Status colours — one per contact status, reused by cards and badges */
+            .nl-bd-subscribed     { border-left-color: #2ecc71; } .nl-bd-subscribed .v, .nl-bd-subscribed .ic svg { color: #2ecc71; } .nl-bd-subscribed .ic { background: #e6f9ee; }
+            .nl-bd-pending        { border-left-color: #f5a623; } .nl-bd-pending .v, .nl-bd-pending .ic svg { color: #f5a623; } .nl-bd-pending .ic { background: #fef2e0; }
+            .nl-bd-not_subscribed { border-left-color: #9aa0aa; } .nl-bd-not_subscribed .v, .nl-bd-not_subscribed .ic svg { color: #6b7280; } .nl-bd-not_subscribed .ic { background: #eef0f2; }
+            .nl-bd-unsubscribed   { border-left-color: #8e44ad; } .nl-bd-unsubscribed .v, .nl-bd-unsubscribed .ic svg { color: #8e44ad; } .nl-bd-unsubscribed .ic { background: #f3e8fb; }
+            .nl-bd-hard_bounced   { border-left-color: #e74c3c; } .nl-bd-hard_bounced .v, .nl-bd-hard_bounced .ic svg { color: #e74c3c; } .nl-bd-hard_bounced .ic { background: #fdecec; }
+            .nl-bd-complained     { border-left-color: #e67e22; } .nl-bd-complained .v, .nl-bd-complained .ic svg { color: #e67e22; } .nl-bd-complained .ic { background: #fdf0e3; }
+            .nl-bd-total          { border-left-color: #2f80ed; } .nl-bd-total .v, .nl-bd-total .ic svg { color: #2f80ed; } .nl-bd-total .ic { background: #e8f0fe; }
+
+            .nl-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+            .nl-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+            .nl-badge-plain::before { display: none; }
+            .nl-st-subscribed     { background: #d1e7dd; color: #198754; }
+            .nl-st-pending        { background: #fff3cd; color: #8a6d1f; }
+            .nl-st-not_subscribed { background: #eef0f2; color: #6b7280; }
+            .nl-st-unsubscribed   { background: #efe3f6; color: #7d3c98; }
+            .nl-st-hard_bounced   { background: #f8d7da; color: #c0392b; }
+            .nl-st-complained     { background: #fde7d3; color: #b9560f; }
+            .nl-st-group          { background: #e8f0fe; color: #2f5fd6; }
+
+            /* ── Tables (same as dc-table-card) ── */
+            .nl-table-wrap { background: #fff; border-radius: 14px; overflow-x: auto; box-shadow: 0 2px 10px rgba(20,20,43,0.05); }
+            .nl-card .nl-table-wrap { box-shadow: none; border-radius: 0; }
+            .nl-table { width: 100%; border-collapse: collapse; margin: 0; }
+            .nl-table th { background: #f8f9fb; text-align: left; font-size: 12px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .02em; padding: 14px 12px; border-bottom: 1px solid #eef0f2; white-space: nowrap; }
+            .nl-table td { padding: 14px 12px; border-bottom: 1px solid #f1f2f4; font-size: 13.5px; color: #1f2430; vertical-align: middle; }
+            .nl-table tr:last-child td { border-bottom: none; }
+            .nl-table tbody tr:hover td, .nl-table tr:hover td { background: #fafbfc; }
+            .nl-table a { color: #1f2430; font-weight: 700; }
+            .nl-table a:hover { color: #e23b3b; }
+            .nl-table a.nl-btn { font-weight: 700; }
+
+            /* ── Filters (same as dc-filter-box) ── */
+            .nl-filters { display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap; margin-bottom: 20px; }
+            .nl-filters .f { background: #fff; border: 1px solid #e6e8eb; border-radius: 9px; padding: 7px 14px; flex: 1; min-width: 160px; display: flex; flex-direction: column; gap: 2px; justify-content: center; transition: border-color .15s ease, box-shadow .15s ease; }
+            .nl-filters .f:focus-within { border-color: #c7cbd1; box-shadow: 0 0 0 3px rgba(226,59,59,0.08); }
+            .nl-filters .f label { font-size: 10.5px; color: #9aa0aa; font-weight: 600; margin: 0; }
+            .nl-filters .f input[type=text], .nl-filters .f select { border: none; background: transparent; padding: 0; height: 20px; font-size: 13px; font-weight: 700; color: #1f2430; width: 100%; }
+            .nl-filters .f input::placeholder { color: #9aa0aa; font-weight: 600; }
+            .nl-filters .nl-btn { padding: 0 22px; min-height: 48px; }
+
+            .nl label { font-size: 12.5px; font-weight: 700; color: #374151; margin: 0 0 5px; }
+            .nl input[type=text], .nl input[type=email], .nl select, .nl textarea { width: 100%; height: 40px; border: 1px solid #e6e8eb; border-radius: 9px; padding: 0 12px; font-size: 13px; background: #fff; color: #1f2430; transition: border-color .15s ease, box-shadow .15s ease; }
+            .nl input:focus, .nl select:focus, .nl textarea:focus { outline: none; border-color: #c7cbd1; box-shadow: 0 0 0 3px rgba(226,59,59,0.08); }
+            .nl textarea { height: auto; padding: 9px 12px; }
+            .nl input[type=checkbox], .nl input[type=radio] { accent-color: #e23b3b; }
+            .nl .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 16px; }
+
+            /* ── Pagination (same as dc-pg-btn) ── */
+            .nl-pg { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; flex-wrap: wrap; gap: 10px; font-size: 13px; color: #6b7280; }
+            .nl-pg .pg { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+            .nl-pg .pg a { min-width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #6b7280; padding: 0 8px; }
+            .nl-pg .pg a:not(.on):hover { background: #f8f9fb; color: #1f2430; }
+            .nl-pg .pg a.on { background: #e23b3b; color: #fff; }
+            .nl-pg .pg a.nav { color: #e23b3b; }
+            .nl-pg .pg span { color: #9aa0aa; padding: 0 4px; }
+            .nl-pg .pp a { color: #6b7280; font-weight: 700; margin: 0 2px; }
+            .nl-pg .pp a.on { color: #e23b3b; }
+
+            .nl-coming { border: 1px dashed #e6e8eb; border-radius: 10px; padding: 14px 16px; color: #9aa0aa; font-size: 13px; background: #fafbfc; }
+            .nl-empty { text-align: center; padding: 48px 18px; color: #9aa0aa; font-size: 13.5px; font-weight: 600; }
+
+            @media (max-width: 768px) {
+                .nl-head h1 { font-size: 19px; }
+                .nl-filters .f { flex: 1 1 100%; }
+                .nl-filters .nl-btn { min-height: 42px; }
+            }
+        </style>
+    </head>
+    <body class="sb-nav-fixed">
+        <?= view('admininclude/header.php'); ?>
+        <div id="layoutSidenav">
+            <div id="layoutSidenav_nav">
+                <?= view('admininclude/admin_nav'); ?>
+            </div>
+            <div id="layoutSidenav_content">
+                <main>
+                    <div class="container-fluid nl">
+                        <nav class="nl-tabs">
+                            <?php foreach ($nlTabs as $key => $t): ?>
+                                <a href="<?php echo base_url($t[1]); ?>" class="<?php echo $active === $key ? 'on' : ''; ?>"><?php echo esc($t[0]); ?></a>
+                            <?php endforeach; ?>
+                        </nav>
+                        <?php if (session()->getFlashdata('message')): ?>
+                            <div class="nl-flash nl-flash-success">&#9989; <?php echo esc(session()->getFlashdata('message')); ?></div>
+                        <?php endif; ?>
+                        <?php if (session()->getFlashdata('error')): ?>
+                            <div class="nl-flash nl-flash-error">&#9888;&#65039; <?php echo esc(session()->getFlashdata('error')); ?></div>
+                        <?php endif; ?>

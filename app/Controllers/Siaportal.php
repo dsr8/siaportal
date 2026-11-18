@@ -11489,6 +11489,14 @@ else if($category=='21' && $type=='94'){
 					</script>
 					';
 	}
+	else if($category=='64' && $type=='219'){
+		$url = 'Oinp_na/full_oinp_na/'.$category.'/'.$id.'/'.$sid.'';
+					echo'
+					<script>
+					window.location.href = "'.base_url().'/'.$url.'";
+					</script>
+					';
+	}
 		else{
 
 $url = 'Siaportal/view_client/'.$category.'/'.$id.'/'.$sid.'';
@@ -13507,6 +13515,14 @@ else if($category=='21' && $type=='94'){
 	}
 	else if($category=='62' && $type=='207'){
 		$url = 'Conjugal_sponsorship/edit_conjugal_sponsorship_new/'.$category.'/'.$id.'/'.$sid.'';
+					echo'
+					<script>
+					window.location.href = "'.base_url().'/'.$url.'";
+					</script>
+					';
+	}
+	else if($category=='64' && $type=='219'){
+		$url = 'Oinp_na/edit_oinp_na_new/'.$category.'/'.$id.'/'.$sid.'';
 					echo'
 					<script>
 					window.location.href = "'.base_url().'/'.$url.'";

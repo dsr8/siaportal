@@ -3,7 +3,7 @@
 function interview_ADR_completed_team_mail($iggd,$name,$date_int_req_rec){
   
   $From="Sia Immigration";
-         $ee = session()->get('email');
+         $ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
           $subject  = "Interview/ADR Completed id-".$iggd." Name-".$name."";
@@ -54,7 +54,7 @@ function interview_ADR_completed_client_mail_sms($name,$tname,$tmobile,$cmobile,
 
 
 					$From="Sia Immigration";
-				$ee = session()->get('email');
+				$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					//$subject  = "New Job Available -".ucfirst($type).",Date-".date('d/m/Y')."";

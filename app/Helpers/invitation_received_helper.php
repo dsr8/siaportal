@@ -2,8 +2,9 @@
 
 function invitation_received_team_mail($iggd,$name,$invitation_date_tantative,$invitation_date_final){
   $From="Sia Immigration";
+           // session email is empty when the login session has expired -> setFrom(null) crashed (Whoops)
            $ee = session()->get('email');
-           $emaill=$ee;
+           $emaill = !empty($ee) ? $ee : 'no-reply@siaimmigration.com';
 
           $subject  = "Invitation received id-".$iggd." Name-".$name."";
           //$subject  = "Profile in Process"; 
@@ -74,7 +75,8 @@ function invitation_received_status_mail($app_id,$assign_to,$invitation_date_tan
 
 					$From="Sia Immigration";
 				$ee = session()->get('email');
-           $emaill=$ee;
+           // session email is empty when the login session has expired -> setFrom(null) crashed (Whoops)
+           $emaill = !empty($ee) ? $ee : 'no-reply@siaimmigration.com';
 
 					//$subject  = "New Job Available -".ucfirst($type).",Date-".date('d/m/Y')."";
 					//$subject  = "";	

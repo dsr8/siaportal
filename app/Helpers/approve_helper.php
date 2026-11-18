@@ -3,7 +3,7 @@ function approve_mail_team($iggd,$name,$approve_note,$date_work_permit,$approval
 
 
 	$From="Sia Immigration";
-					 $ee = session()->get('email');
+					 $ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					$subject  = "Approved id-".$iggd." Name-".$name."";
@@ -57,7 +57,7 @@ function approve_mail_client($name,$fname,$cmobile,$email,$iggd){
 
 
 					$From="Sia Immigration";
-				$ee = session()->get('email');
+				$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					//$subject  = "New Job Available -".ucfirst($type).",Date-".date('d/m/Y')."";
@@ -289,7 +289,7 @@ curl_close($curl);
 
 
   $From="Sia Immigration";
-         $ee = session()->get('email');
+         $ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
           $subject  = "write a Review id-".$iggd." Name-".$name."";
@@ -315,7 +315,7 @@ curl_close($curl);
 
 
 $From1="Sia immigration";
-          $ee = session()->get('email');
+          $ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill1=$ee;
 
           //$subject  = "".ucfirst($cs).",id-".$dell.",Name-".$name."";

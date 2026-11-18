@@ -3,7 +3,7 @@
 
 function biometric_requested_team_mail($iggd,$name,$date_bio_reciv,$date_bio_sen){
 
-$From="Sia Immigration";$ee = session()->get('email');
+$From="Sia Immigration";$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
    $emaill="mkj@siaimmigration.com";
           $subject  = "Biometric Requested id-".$iggd." Name-".$name."";
@@ -51,7 +51,7 @@ function biometric_requested_client_mail_sms($name,$tname,$tmobile,$cmobile,$ema
 
 
 					$From="Sia Immigration";
-				$ee = session()->get('email');
+				$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					//$subject  = "New Job Available -".ucfirst($type).",Date-".date('d/m/Y')."";

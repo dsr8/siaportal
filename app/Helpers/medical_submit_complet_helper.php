@@ -4,7 +4,7 @@ function medical_submit_team_mail($iggd,$name,$medical_submit,$medical_sub_note)
 
 
 	$From="Sia Immigration";
-           $ee = session()->get('email');
+           $ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
           $subject  = "Medical submited id-".$iggd." Name-".$name."";
@@ -51,7 +51,7 @@ function medical_submited($name,$tname,$tmobile,$cmobile,$email){
 
 
 					$From="Sia Immigration";
-				$ee = session()->get('email');
+				$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					//$subject  = "New Job Available -".ucfirst($type).",Date-".date('d/m/Y')."";

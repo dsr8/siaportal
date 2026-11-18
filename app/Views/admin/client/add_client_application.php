@@ -7,6 +7,7 @@
         <title>Add Client Application</title>
         <link href="data:image/x-icon;base64,AAABAAEAEBAQAAAAAAAoAQAAFgAAACgAAAAQAAAAIAAAAAEABAAAAAAAgAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAUlL6ANPK/ACAY/8Ae17/AJ+K/wAAAO0ALwD/AKWR/wDq5v8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmgAAAAACGYGaAAAUAAIZgZoAABQAAhmBmgAZmZgCGYGaAVmZnUIZgZok2FhY5hmBmiUVmZUmGYGaAAEZAAIZgZoAAhoAAhmBmgAACAACGYGaAAAAAAIZgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//wAAH/EAAB7xAAAe8QAAGDEAABARAAAAAQAAAAEAABxxAAAccQAAHvEAAB/xAAD//wAA//8AAP//AAD//wAA" rel="icon" type="image/x-icon" />
         <link href="<?php echo base_url();?>/public/dist/css/styles.css" rel="stylesheet" />
+        <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
         <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.11.2/js/all.min.js" crossorigin="anonymous"></script>
         <style>
             body { background: #f0f4f8; }
@@ -143,6 +144,47 @@
             .btn-submit:hover { opacity: 0.92; }
             .btn-submit:active { transform: scale(0.98); }
 
+            /* Select2 styled to match .form-input */
+            .field-icon-wrap .fi,
+            .select-wrap::after { z-index: 2; }
+
+            .select-wrap .select2-container { width: 100% !important; }
+
+            .select-wrap .select2-container--default .select2-selection--single {
+                height: 50px;
+                border: 2px solid #e0e0e0;
+                border-radius: 10px;
+                background: #fafafa;
+                outline: none;
+                transition: border-color 0.2s, box-shadow 0.2s;
+            }
+
+            .select-wrap .select2-container--default .select2-selection--single .select2-selection__rendered {
+                line-height: 46px;
+                padding-left: 40px;
+                padding-right: 36px;
+                font-size: 15px;
+                color: #333;
+            }
+
+            .select-wrap .select2-container--default .select2-selection--single .select2-selection__placeholder { color: #888; }
+
+            /* the wrapper already draws a chevron */
+            .select-wrap .select2-container--default .select2-selection--single .select2-selection__arrow { display: none; }
+
+            .select-wrap .select2-container--focus .select2-selection--single,
+            .select-wrap .select2-container--open .select2-selection--single {
+                border-color: #1a73e8;
+                box-shadow: 0 0 0 3px rgba(26,115,232,0.12);
+                background: #fff;
+            }
+
+            .select-wrap select.error + .select2-container .select2-selection--single { border-color: #e53935; }
+
+            .select2-dropdown { border: 2px solid #1a73e8; border-radius: 10px; overflow: hidden; }
+            .select2-search--dropdown .select2-search__field { border-radius: 6px; padding: 6px 8px; }
+            .select2-results__option { font-size: 14px; padding: 8px 12px; }
+
             label.error {
                 display: block;
                 color: #e53935;
@@ -254,10 +296,28 @@
         <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
         <script src="<?php echo base_url();?>/public/dist/js/scripts.js"></script>
         <script src="https://cdn.jsdelivr.net/jquery.validation/1.16.0/jquery.validate.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
         <script>
         $(document).ready(function () {
+            // Select2 on every dropdown; placeholder comes from each select's first (empty) option
+            $('#myform select').each(function () {
+                $(this).select2({
+                    width: '100%',
+                    placeholder: $(this).find('option[value=""]').first().text()
+                });
+            });
+
+            // Re-check a field once the user picks a value, so its error clears
+            $('#myform select').on('change', function () {
+                if ($(this).hasClass('error')) { $(this).valid(); }
+            });
+
             $('#myform').validate({
+                ignore: [],
+                errorPlacement: function (error, element) {
+                    error.insertAfter(element.closest('.field-icon-wrap'));
+                },
                 rules: {
                     category:    { required: true },
                     type:        { required: true },
@@ -279,8 +339,9 @@
                 type: 'POST',
                 url: '<?php echo base_url()."/Siaportal/gettype"; ?>/' + categoryid1,
                 success: function(result) {
-                    $('#subcat11').html(result);
-                    $('#file_status').html('<option value="">Select Status</option>');
+                    // change.select2 only refreshes the Select2 display; it does not re-fire status()
+                    $('#subcat11').html(result).trigger('change.select2');
+                    $('#file_status').html('<option value="">Select Status</option>').trigger('change.select2');
                 }
             });
         }
@@ -291,7 +352,7 @@
                 type: 'POST',
                 url: '<?php echo base_url()."/Siaportal/gettype_status"; ?>/' + categoryid,
                 success: function(result) {
-                    $('#file_status').html(result);
+                    $('#file_status').html(result).trigger('change.select2');
                 }
             });
         }

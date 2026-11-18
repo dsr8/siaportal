@@ -115,6 +115,28 @@ class Declaration extends BaseController
         return redirect()->to(base_url('declaration/Declaration/dashboard?archived=1'))->with('message', 'Disclaimer restored.');
     }
 
+    // Dashboard "Note" textarea — saved by AJAX as staff type (keyup, debounced) and on blur.
+    public function save_note($id = null)
+    {
+        if (!$this->isAuthorized()) {
+            return $this->response->setStatusCode(401)->setJSON(['ok' => false, 'message' => 'Please log in again.']);
+        }
+        if (! $this->request->is('post')) {
+            return $this->response->setStatusCode(405)->setJSON(['ok' => false, 'message' => 'Invalid request.']);
+        }
+
+        $note = trim((string) $this->request->getPost('declaration_note'));
+        if (mb_strlen($note) > 5000) {
+            return $this->response->setJSON(['ok' => false, 'message' => 'Note is too long (max 5000 characters).']);
+        }
+
+        $DeclarationModel = new Declaration_model();
+        if (!$DeclarationModel->saveNote((int) $id, $note !== '' ? $note : null)) {
+            return $this->response->setStatusCode(404)->setJSON(['ok' => false, 'message' => 'Disclaimer / Consent not found.']);
+        }
+        return $this->response->setJSON(['ok' => true]);
+    }
+
     public function search_clients()
     {
         if (!$this->isAuthorized()) {

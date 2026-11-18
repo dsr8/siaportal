@@ -1,7 +1,7 @@
 <?php
 function documents_awaiting_for_submission_team_mail($iggd,$name,$invitation_date_tantative,$invitation_date_final){
 	$From="Sia Immigration";
-					$ee = session()->get('email');
+					$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					$subject  = "Documents Awaiting For Submission id-".$iggd." Name-".$name."";
@@ -51,7 +51,7 @@ function documents_awaiting_for_submission_client_mail_sms($name,$fname,$tmobile
 
 
 	$From="Sia Immigration";
-					$ee = session()->get('email');
+					$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					//$subject  = "New Job Available -".ucfirst($type).",Date-".date('d/m/Y')."";

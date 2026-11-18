@@ -5,7 +5,7 @@ function assign_team_member_to_team($iggd,$name,$fname){
 
 
 $From="Sia Immigration";
-					$ee = session()->get('email');
+					$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
        // exit();
            $emaill=$ee;
 
@@ -54,7 +54,7 @@ $message1 = preg_replace('/\\\\/', '', $message);
 
 
 					$From="Sia Immigration";
-				$ee = session()->get('email');
+				$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					//$subject  = "New Job Available -".ucfirst($type).",Date-".date('d/m/Y')."";

@@ -98,6 +98,29 @@ $routes->post('declaration/Declaration/generate_link/(:num)', 'Declaration\Decla
 $routes->get( 'declaration/Declaration/pdf/(:num)',        'Declaration\Declaration::pdf/$1');
 $routes->post('declaration/Declaration/archive/(:num)',    'Declaration\Declaration::archive/$1');
 $routes->post('declaration/Declaration/restore/(:num)',    'Declaration\Declaration::restore/$1');
+$routes->post('declaration/Declaration/save_note/(:num)',  'Declaration\Declaration::save_note/$1');
+
+// --- Send Newsletter (Phase 1: dashboard, contacts, imports, groups) ---
+$routes->get( 'send_news_latter/dashboard',                   'send_news_latter\Dashboard::index');
+$routes->get( 'send_news_latter/contacts',                    'send_news_latter\Contacts::index');
+$routes->get( 'send_news_latter/contacts/add',                'send_news_latter\Contacts::form');
+$routes->get( 'send_news_latter/contacts/edit/(:num)',        'send_news_latter\Contacts::form/$1');
+$routes->post('send_news_latter/contacts/save',               'send_news_latter\Contacts::save');
+$routes->get( 'send_news_latter/contacts/view/(:num)',        'send_news_latter\Contacts::view/$1');
+$routes->get( 'send_news_latter/contacts/export',             'send_news_latter\Contacts::export');
+$routes->get( 'send_news_latter/contacts/export_suppression', 'send_news_latter\Contacts::export_suppression');
+$routes->get( 'send_news_latter/imports',                     'send_news_latter\Imports::index');
+$routes->post('send_news_latter/imports/upload',              'send_news_latter\Imports::upload');
+$routes->get( 'send_news_latter/imports/result/(:num)',       'send_news_latter\Imports::result/$1');
+$routes->get( 'send_news_latter/imports/issues/(:num)',       'send_news_latter\Imports::issues/$1');
+$routes->get( 'send_news_latter/groups',                      'send_news_latter\Groups::index');
+$routes->post('send_news_latter/groups/save',                 'send_news_latter\Groups::save');
+$routes->post('send_news_latter/groups/delete/(:num)',        'send_news_latter\Groups::delete/$1');
+$routes->get( 'send_news_latter/sync',                        'send_news_latter\Sync::index');
+$routes->post('send_news_latter/sync/start',                  'send_news_latter\Sync::start');
+$routes->post('send_news_latter/sync/load_existing',          'send_news_latter\Sync::load_existing');
+$routes->post('send_news_latter/sync/run',                   'send_news_latter\Sync::run');
+$routes->get( 'send_news_latter/sync/cron',                   'send_news_latter\Sync::cron');
 
 // --- Declaration Sign (public, no login — reached via emailed signing link) ---
 $routes->get( 'declaration/sign/(:any)/pdf',       'Declaration\Sign::pdf/$1');

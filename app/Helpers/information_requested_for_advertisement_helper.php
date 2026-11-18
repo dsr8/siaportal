@@ -3,7 +3,7 @@
 function information_requested_for_advertisement_team_mail($iggd,$info_doc_req_date,$feerp,$doc_await_note,$name){
 
 	$From="Sia Immigration";
-				$ee = session()->get('email');
+				$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					$subject  = "Information Requested For Advertisement id-".$iggd." Name-".$name."";
@@ -49,7 +49,7 @@ function information_requested_for_advertisement_client_mail_sms($name,$fname,$t
 
 
 	$From="Sia Immigration";
-				$ee = session()->get('email');
+				$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					//$subject  = "New Job Available -".ucfirst($type).",Date-".date('d/m/Y')."";

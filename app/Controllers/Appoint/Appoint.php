@@ -623,26 +623,8 @@ textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;font-si
             return $this->response->setJSON(['results' => []]);
         }
 
-        $q  = trim($this->request->getGet('q') ?? '');
-        $db = \Config\Database::connect();
-
-        $builder = $db->table('client_prospect')
-            ->select('id, heading, email, number, cc')
-            ->groupStart()->where('entery_status', 'prospect')->orWhere('entery_status', 'client')->groupEnd()
-            ->groupStart()->where('hide_prospect', null)->orWhere('hide_prospect !=', 1)->groupEnd()
-            ->orderBy('id', 'desc')
-            ->limit(50);
-
-        if ($q !== '') {
-            $builder->groupStart()
-                ->like('heading', $q)
-                ->orLike('id', $q)
-                ->orLike('number', $q)
-                ->orLike('email', $q)
-                ->groupEnd();
-        }
-
-        $rows    = $builder->get()->getResultArray();
+        $q       = trim($this->request->getGet('q') ?? '');
+        $rows    = (new Appointment_model())->searchProspects($q);
         $results = [];
         foreach ($rows as $r) {
             $phone = (!empty($r['cc']) ? '+' . ltrim($r['cc'], '+') . ' ' : '') . ($r['number'] ?? '');

@@ -1,7 +1,7 @@
 <?php 
 function passport_requested_team_mail($iggd,$name,$pp_deadline,$pp_tentative){
 $From="Sia Immigration";
-         $ee = session()->get('email');
+         $ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
           $subject  = "Passport requested id-".$iggd." Name-".$name."";
@@ -52,7 +52,7 @@ function passport_requested_client_mail_sms($name,$tname,$tmobile,$cmobile,$emai
 
 
 					$From="Sia Immigration";
-				$ee = session()->get('email');
+				$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					//$subject  = "New Job Available -".ucfirst($type).",Date-".date('d/m/Y')."";

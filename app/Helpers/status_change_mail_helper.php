@@ -170,7 +170,7 @@ function status_change_mail($app_id, $status_id, $request){
 // Plain team notification, same recipients as the other status mails.
 function status_update_team_mail($iggd,$name,$status){
     $From = "Sia Immigration";
-    $emaill = session()->get('email');
+    $emaill = (session()->get('email') ?: 'no-reply@siaimmigration.com');
 
     $message  = ' Hi Team <br>';
     $message .= esc($status).'<br>';
@@ -193,7 +193,7 @@ function status_update_team_mail($iggd,$name,$status){
 function status_update_client_mail($name,$email,$status){
     if(empty($email)) return;
     $From = "Sia Immigration";
-    $emaill = session()->get('email');
+    $emaill = (session()->get('email') ?: 'no-reply@siaimmigration.com');
 
     $message = '<body style="background-color:#f1f1f1;">
   <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#f1f1f1;padding:15px;">

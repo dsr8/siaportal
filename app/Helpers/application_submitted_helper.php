@@ -2,7 +2,7 @@
 function application_submitted_mail_team($iggd,$name,$fee,$app_sub_date,$mode_client_payment,$date_of_payment_recive,$confirm_with,$amount,$l1,$l2){
 	
 	$From="Sia Immigration";
-					$ee = session()->get('email');
+					$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					$subject  = "Application submitted id-".$iggd." Name-".$name."";
@@ -57,7 +57,7 @@ function application_submitted_mail_to_client($name,$fname,$tmobile,$cmobile,$em
 
 
 	$From="Sia Immigration";
-				$ee = session()->get('email');
+				$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					//$subject  = "New Job Available -".ucfirst($type).",Date-".date('d/m/Y')."";

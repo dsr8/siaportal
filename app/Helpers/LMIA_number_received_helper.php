@@ -2,7 +2,7 @@
 function LMIA_number_received_team_mail($iggd,$name,$lmia_rec_date,$lmia_number){
 	
 	$From="Sia Immigration";
-				$ee = session()->get('email');
+				$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					$subject  = "LMIA Number Received id-".$iggd." Name-".$name."";
@@ -54,7 +54,7 @@ function LMIA_number_received_client_mail_sms($name,$fname,$tmobile,$cmobile,$em
 
 
 	$From="Sia Immigration";
-				$ee = session()->get('email');
+				$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					//$subject  = "New Job Available -".ucfirst($type).",Date-".date('d/m/Y')."";

@@ -44,6 +44,40 @@ class Appointment_model extends Model
         return $builder->countAllResults() > 0;
     }
 
+    // Prospect/client search for the "Book appointment" picker (name, ID, email or phone).
+    // Phone numbers are stored in mixed formats ("778-758-5577 ", "7787585577") with the
+    // country code in a separate `cc` column, so the phone match compares digits only:
+    // "778 758 5577", "7787585577" and "+1 778-758-5577" all find the same prospect.
+    public function searchProspects(string $q, int $limit = 50): array
+    {
+        $builder = $this->db->table('client_prospect')
+            ->select('id, heading, email, number, cc')
+            ->groupStart()->where('entery_status', 'prospect')->orWhere('entery_status', 'client')->groupEnd()
+            ->groupStart()->where('hide_prospect', null)->orWhere('hide_prospect !=', 1)->groupEnd()
+            ->orderBy('id', 'desc')
+            ->limit($limit);
+
+        if ($q !== '') {
+            $builder->groupStart()
+                ->like('heading', $q)
+                ->orLike('id', $q)
+                ->orLike('number', $q)
+                ->orLike('email', $q);
+
+            $digits = preg_replace('/\D+/', '', $q);
+            if (strlen($digits) >= 3) {
+                $num  = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(IFNULL(number,''),' ',''),'-',''),'(',''),')',''),'.',''),'+','')";
+                $like = $this->db->escape('%' . $digits . '%');   // digits only, so no LIKE wildcards inside
+                $builder->orWhere("$num LIKE $like", null, false)
+                        ->orWhere("CONCAT(IFNULL(cc,''), $num) LIKE $like", null, false);
+            }
+
+            $builder->groupEnd();
+        }
+
+        return $builder->get()->getResultArray();
+    }
+
     public function getpost()
     {
         return $this->orderBy('id', 'desc')->findAll();

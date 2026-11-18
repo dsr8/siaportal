@@ -2,7 +2,7 @@
 function ADR_IRCC_team_mail($iggd,$name,$adr_submission_date){
 
 	$From="Sia Immigration";
-          $ee = session()->get('email');
+          $ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
           $subject  = "ADR IRCC id-".$iggd." Name-".$name."";
@@ -49,7 +49,7 @@ $message1 = preg_replace('/\\\\/', '', $message);
 
 
 					$From="Sia Immigration";
-				$ee = session()->get('email');
+				$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					//$subject  = "New Job Available -".ucfirst($type).",Date-".date('d/m/Y')."";

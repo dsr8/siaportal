@@ -110,9 +110,11 @@
             .dc-table-card thead th {
                 background: #f8f9fb; text-align: left; font-size: 12px; font-weight: 700; color: #6b7280;
                 text-transform: uppercase; letter-spacing: .02em;
-                padding: 14px 18px; border-bottom: 1px solid #eef0f2; white-space: nowrap;
+                padding: 14px 12px; border-bottom: 1px solid #eef0f2; white-space: nowrap;
             }
-            .dc-table-card tbody td { padding: 14px 18px; border-bottom: 1px solid #f1f2f4; font-size: 13.5px; color: #1f2430; white-space: nowrap; }
+            .dc-table-card tbody td { padding: 14px 12px; border-bottom: 1px solid #f1f2f4; font-size: 13.5px; color: #1f2430; white-space: normal; vertical-align: middle; }
+            .dc-table-card td.dc-actions-cell { width: 1%; white-space: nowrap; }
+            .dc-table-card td.dc-dates-cell div { white-space: nowrap; }
             .dc-table-card tbody tr:last-child td { border-bottom: none; }
             .dc-table-card tbody tr { transition: background .12s ease; }
             .dc-table-card tbody tr:hover { background: #fafbfc; }
@@ -135,13 +137,29 @@
             .dc-badge-declined  { background: #f8d7da; color: #c0392b; }
             .dc-badge-cancelled { background: #f8d7da; color: #c0392b; }
 
-            .dc-actions { display: flex; align-items: center; gap: 6px; color: #9aa0aa; }
+            .dc-actions { display: flex; flex-direction: column; align-items: center; gap: 2px; color: #9aa0aa; }
             .dc-actions a {
                 color: inherit; display: inline-flex; align-items: center; justify-content: center;
                 width: 30px; height: 30px; border-radius: 8px; transition: background .15s ease, color .15s ease;
             }
             .dc-actions svg { width: 16px; height: 16px; }
+            .dc-note-cell { min-width: 150px; width: 18%; }
+            .dc-note { display: block; width: 100%; min-height: 58px; padding: 6px 8px; border: 1px solid #d6dae1; border-radius: 6px; font-size: 12.5px; line-height: 1.45; color: #1f2937; resize: vertical; background: #fff; }
+            .dc-note:focus { outline: none; border-color: #4c3ff5; box-shadow: 0 0 0 3px rgba(76, 63, 245, .15); }
+            .dc-note-status { display: block; min-height: 15px; margin-top: 2px; font-size: 11px; color: #6b7280; }
+            .dc-note-status.ok { color: #16a34a; }
+            .dc-note-status.err { color: #e23b3b; }
             .dc-actions a:hover { color: #e23b3b; background: #fdf1f1; }
+
+            /* Narrower screens: tighter cells so the table (incl. Note + Actions) still fits. */
+            @media (max-width: 1280px) {
+                .dc-table-card thead th, .dc-table-card tbody td { padding: 12px 8px; font-size: 12.5px; }
+                .dc-avatar { width: 28px; height: 28px; font-size: 11.5px; }
+                .dc-client-cell { gap: 7px; }
+                .dc-doc-title { max-width: 150px; }
+                .dc-note-cell { min-width: 130px; }
+                .dc-actions a { width: 26px; height: 26px; }
+            }
 
             .dc-menu-panel {
                 display: none; position: fixed; z-index: 9998; background: #fff; border-radius: 10px;
@@ -323,12 +341,13 @@
                                         <th>Application Type</th>
                                         <th>Document / Status</th>
                                         <th>Sent / Viewed / Signed</th>
+                                        <th>Note</th>
                                         <th>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <?php if (empty($rows)): ?>
-                                        <tr><td colspan="5">
+                                        <tr><td colspan="6">
                                             <div class="dc-empty-state">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>
                                                 <div class="t">No documents found</div>
@@ -365,12 +384,16 @@
                                                 <div class="dc-doc-title" title="<?php echo esc($row['title'] ?: ''); ?>"><?php echo esc($row['title'] ?: '—'); ?></div>
                                                 <span class="dc-badge <?php echo $badgeClass; ?>" style="margin-top:6px;display:block;width:fit-content;"><?php echo esc($badgeLabel); ?></span>
                                             </td>
-                                            <td style="white-space:normal;font-size:12.5px;line-height:1.6;">
+                                            <td class="dc-dates-cell" style="font-size:12.5px;line-height:1.6;">
                                                 <div>Sent: <?php echo !empty($row['last_sent_at']) ? esc(date('d M Y', strtotime($row['last_sent_at']))) : '&ndash;'; ?></div>
                                                 <div>Viewed: <?php echo !empty($row['viewed_at']) ? esc(date('d M Y', strtotime($row['viewed_at']))) : '&ndash;'; ?></div>
                                                 <div>Signed: <?php echo !empty($row['client_signed_at']) ? esc(date('d M Y', strtotime($row['client_signed_at']))) : '&ndash;'; ?></div>
                                             </td>
-                                            <td>
+                                            <td class="dc-note-cell">
+                                                <textarea class="dc-note" name="declaration_note" maxlength="5000" placeholder="Write a note..." data-id="<?php echo (int) $row['id']; ?>"><?php echo esc($row['declaration_note'] ?? ''); ?></textarea>
+                                                <span class="dc-note-status"></span>
+                                            </td>
+                                            <td class="dc-actions-cell">
                                                 <div class="dc-actions">
                                                     <a href="<?php echo base_url('declaration/Declaration/detail/' . $row['id']); ?>" title="View / Edit">
                                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -463,6 +486,42 @@
                     el.classList.add('dc-flash-hide');
                     setTimeout(function () { el.remove(); }, 400);
                 }, 10000);
+            });
+
+            // Note textarea: saved by AJAX on keyup (after a short pause in typing) and on blur.
+            // Each note keeps its own timer, and an older response never overwrites a newer status.
+            $(function () {
+                var timers = {}, seq = {};
+                function saveNote(el) {
+                    var id = el.dataset.id, val = el.value, $st = $(el).siblings('.dc-note-status');
+                    if (el.dataset.saved === val) return;
+                    var n = seq[id] = (seq[id] || 0) + 1;
+                    $st.removeClass('ok err').text('Saving...');
+                    $.post(DC_BASE + 'declaration/Declaration/save_note/' + id, { declaration_note: val }, null, 'json')
+                        .done(function (res) {
+                            if (n !== seq[id]) return;
+                            if (res && res.ok) {
+                                el.dataset.saved = val;
+                                $st.addClass('ok').text('Saved');
+                            } else {
+                                $st.addClass('err').text((res && res.message) || 'Could not save.');
+                            }
+                        })
+                        .fail(function (xhr) {
+                            if (n !== seq[id]) return;
+                            $st.addClass('err').text((xhr.responseJSON && xhr.responseJSON.message) || 'Could not save. Please try again.');
+                        });
+                }
+                $('.dc-note').each(function () { this.dataset.saved = this.value; })
+                    .on('keyup', function () {
+                        var el = this;
+                        clearTimeout(timers[el.dataset.id]);
+                        timers[el.dataset.id] = setTimeout(function () { saveNote(el); }, 600);
+                    })
+                    .on('blur', function () {
+                        clearTimeout(timers[this.dataset.id]);
+                        saveNote(this);
+                    });
             });
 
             function dcToast(msg, type) {

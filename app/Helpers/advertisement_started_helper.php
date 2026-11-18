@@ -2,7 +2,7 @@
 
 function advertisement_started_team_mail($iggd,$ad_job_start_date,$ad_job_end_date,$ad_il_start_date,$ad_il_end_date,$ad_ki_start_date,$ad_ki_end_date,$ad_ca_start_date,$ad_ca_end_date,$ad_oa_start_date,$ad_oa_end_date,$name){
 $From="Sia Immigration";
-					$ee = session()->get('email');
+					$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					$subject  = "Advertisement Started id-".$iggd." Name-".$name."";
@@ -66,7 +66,7 @@ function advertisement_started_client_mail_sms($name,$fname,$tmobile,$cmobile,$e
 
 
 	$From="Sia Immigration";
-				$ee = session()->get('email');
+				$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					//$subject  = "New Job Available -".ucfirst($type).",Date-".date('d/m/Y')."";

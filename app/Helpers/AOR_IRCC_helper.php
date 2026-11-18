@@ -2,7 +2,7 @@
 function AOR_IRCC_team_mail($iggd,$name,$aor_app_number,$aor_app_date,$link,$aor_online_detail,$aor_linkreason){
 
 $From="Sia Immigration";
-          $ee = session()->get('email');
+          $ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
           $subject  = "AOR IRCC id-".$iggd." Name-".$name."";
@@ -55,7 +55,7 @@ $message1 = preg_replace('/\\\\/', '', $message);
 
 
 					$From="Sia Immigration";
-				$ee = session()->get('email');
+				$ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					//$subject  = "New Job Available -".ucfirst($type).",Date-".date('d/m/Y')."";

@@ -4,7 +4,7 @@
 function refuse_mail_team($iggd,$name,$refused_note,$refusal_letter){
 
 $From="Sia Immigration";
-					 $ee = session()->get('email');
+					 $ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 					$subject  = "Refused id-".$iggd." Name-".$name."";
@@ -51,7 +51,7 @@ $message1 = preg_replace('/\\\\/', '', $message);
 function refused_mail_client($name,$tname,$cmobile,$email,$refusal_letter){
 
 	$From="Sia Immigration";
-  $ee = session()->get('email');
+  $ee = (session()->get('email') ?: 'no-reply@siaimmigration.com');
            $emaill=$ee;
 
 				

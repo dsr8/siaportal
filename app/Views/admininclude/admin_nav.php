@@ -159,6 +159,21 @@
                                 Invitation Received
                             </a>
                               <!---->
+                                  <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#newsletterMenu" aria-expanded="false" aria-controls="newsletterMenu"
+                                ><div class="sb-nav-link-icon"><i style="color:#3b82f6" class="fas fa-paper-plane"></i></div>
+                                Send Newsletter
+                                <div class="sb-sidenav-collapse-arrow"><i  class="fas fa-angle-down"></i></div
+                            ></a>
+                            <div class="collapse" id="newsletterMenu" aria-labelledby="headingtwo" data-parent="#sidenavAccordion">
+                                <nav class="sb-sidenav-menu-nested nav">
+                                    <a class="nav-link" href="<?php echo base_url();?>/send_news_latter/dashboard">Dashboard</a>
+                                    <a class="nav-link" href="<?php echo base_url();?>/send_news_latter/contacts">Contacts</a>
+                                    <a class="nav-link" href="<?php echo base_url();?>/send_news_latter/imports">Import Contacts</a>
+                                    <a class="nav-link" href="<?php echo base_url();?>/send_news_latter/groups">Groups</a>
+                                    <a class="nav-link" href="<?php echo base_url();?>/send_news_latter/sync">Contact Sync</a>
+                                </nav>
+                            </div>
+                              <!---->
                             <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts"
                                 ><div class="sb-nav-link-icon"><i style="color:#F4B400" class="fa fa-user-circle"></i></div>
                                Clients
