@@ -221,6 +221,29 @@ if (!function_exists('nl_icon')) {
                 .nl-head h1 { font-size: 17px; }
                 .nl-stat .v { font-size: 18px; }
             }
+            /* ── Phone: every table row becomes a card; each cell shows its column name above the value.
+                  bottom.php JS adds .nl-stack + data-label from the header row (tables without a header stay as they are;
+                  .sa-table on Automatic Sync has its own card layout). ── */
+            @media (max-width: 640px) {
+                .nl-table td { overflow-wrap: anywhere; }   /* long emails / reasons break instead of pushing the page wide */
+                .nl-table.nl-stack thead, .nl-table.nl-stack tr.nl-hdrow { display: none; }
+                .nl-table.nl-stack, .nl-table.nl-stack tbody, .nl-table.nl-stack tr, .nl-table.nl-stack td { display: block; width: 100% !important; }
+                .nl-table.nl-stack tr { border-bottom: 1px solid #eef0f2; padding: 10px 14px; }
+                .nl-table.nl-stack tr:last-child { border-bottom: none; }
+                .nl-table.nl-stack td { border: none !important; padding: 5px 0; text-align: left !important; white-space: normal !important;
+                                        min-width: 0 !important; max-width: none !important; overflow-wrap: anywhere; font-size: 13px; }
+                .nl-table.nl-stack tr:hover td { background: transparent; }
+                .nl-table.nl-stack td[data-label]:not([data-label=""])::before { content: attr(data-label); display: block; font-size: 10.5px; font-weight: 700;
+                                        color: #9aa0aa; text-transform: uppercase; letter-spacing: .02em; margin-bottom: 2px; }
+                .nl-table.nl-stack td:first-child { font-size: 14px; }
+                /* action cell (no column name): buttons in a wrapping row */
+                .nl-table.nl-stack td[data-label=""] { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; }
+                .nl-table.nl-stack td[data-label=""] form { display: inline-flex !important; }
+                .nl-table.nl-stack td[colspan] { text-align: center !important; }
+                .nl-table.nl-stack td[colspan]::before { display: none !important; }
+                .nl-table.nl-stack .rp-bar { min-width: 0; }
+                .nl-table.nl-stack td[data-label=""] > .rp-bar { flex: 1 1 100%; }
+            }
         </style>
     </head>
     <body class="sb-nav-fixed">
