@@ -155,6 +155,9 @@ class AppointAdmin extends BaseController
 
         $model = new Appointment_model();
         $appt  = $model->find($id);
+        if ($appt && ($err = $this->_slotClashError($model, $appt, (int)$id))) {
+            return $this->response->setJSON(['error' => $err]);
+        }
         $model->update($id, ['status' => 1, 'update_on' => date('Y-m-d H:i:s')]);
 
         if ($appt && ($appt['status'] ?? 0) != 1) {
@@ -242,6 +245,9 @@ class AppointAdmin extends BaseController
         $status = (int) $this->request->getPost('status');
         $model  = new Appointment_model();
         $appt   = $model->find($id);
+        if ($appt && in_array($status, [0, 1], true) && ($err = $this->_slotClashError($model, $appt, (int)$id))) {
+            return $this->response->setJSON(['error' => $err]);
+        }
         $model->update($id, ['status' => $status, 'update_on' => date('Y-m-d H:i:s')]);
 
         if ($appt) {
@@ -328,6 +334,10 @@ class AppointAdmin extends BaseController
         }
         if (empty($appt['service_type'])) {
             return $this->response->setJSON(['error' => 'Service Type must be selected before reassigning.']);
+        }
+        if (in_array((int)($appt['status'] ?? 0), [0, 1], true)
+            && ($err = $this->_slotClashError($model, $appt, (int)$id, $newMember))) {
+            return $this->response->setJSON(['error' => $err]);
         }
 
         $model->update($id, ['assigned_to' => $newMember, 'update_on' => date('Y-m-d H:i:s')]);
@@ -751,10 +761,19 @@ class AppointAdmin extends BaseController
 
         if (empty($ids) || !$action) return $this->response->setJSON(['error' => 'No data']);
 
-        $model = new Appointment_model();
-        $map   = ['approve' => 1, 'confirm' => 1, 'complete' => 2, 'reject' => 3];
+        $model   = new Appointment_model();
+        $map     = ['approve' => 1, 'confirm' => 1, 'complete' => 2, 'reject' => 3];
+        $skipped = [];
 
         foreach ($ids as $id) {
+            // Confirm: jis team member ka slot pehle se booked hai wo appointment skip
+            if (($map[$action] ?? null) === 1) {
+                $appt = $model->find($id);
+                if ($appt && $this->_slotClashError($model, $appt, (int)$id)) {
+                    $skipped[] = 'SIA-' . ($appt['prospect_id'] ?: $id);
+                    continue;
+                }
+            }
             if ($action === 'archive') {
                 // Soft-archive (hide=1), not a hard delete — matches Agreement/Declaration's
                 // archive pattern so appointments stay recoverable via "View Archived".
@@ -766,7 +785,26 @@ class AppointAdmin extends BaseController
             }
         }
 
-        return $this->response->setJSON(['success' => true, 'count' => count($ids)]);
+        $res = ['success' => true, 'count' => count($ids) - count($skipped)];
+        if ($skipped) {
+            $res['skipped'] = $skipped;
+            $res['message'] = 'Not confirmed (team member already booked at that time): ' . implode(', ', $skipped);
+        }
+        return $this->response->setJSON($res);
+    }
+
+    // Team member ka slot (30 min buffer) kisi aur appointment se booked ho to error message, warna null.
+    // $member na diya ho to appointment ka assigned_to; unassigned par check nahi.
+    private function _slotClashError(Appointment_model $model, array $appt, int $id, ?string $member = null): ?string
+    {
+        $member = trim($member ?? ($appt['assigned_to'] ?? ''));
+        if ($member === '' || empty($appt['appointment_date']) || empty($appt['appointment_time'])) {
+            return null;
+        }
+        if ($model->isMemberSlotTaken($appt['appointment_date'], $appt['appointment_time'], $member, $id)) {
+            return $member . ' already has an appointment at this date and time. Please choose a different slot or team member.';
+        }
+        return null;
     }
 
     // ── Scenarios 8 & 9: Cancellation emails + WhatsApp ──────────────────────

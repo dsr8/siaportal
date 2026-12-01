@@ -101,26 +101,96 @@ $routes->post('declaration/Declaration/restore/(:num)',    'Declaration\Declarat
 $routes->post('declaration/Declaration/save_note/(:num)',  'Declaration\Declaration::save_note/$1');
 
 // --- Send Newsletter (Phase 1: dashboard, contacts, imports, groups) ---
-$routes->get( 'send_news_latter/dashboard',                   'send_news_latter\Dashboard::index');
-$routes->get( 'send_news_latter/contacts',                    'send_news_latter\Contacts::index');
-$routes->get( 'send_news_latter/contacts/add',                'send_news_latter\Contacts::form');
-$routes->get( 'send_news_latter/contacts/edit/(:num)',        'send_news_latter\Contacts::form/$1');
-$routes->post('send_news_latter/contacts/save',               'send_news_latter\Contacts::save');
-$routes->get( 'send_news_latter/contacts/view/(:num)',        'send_news_latter\Contacts::view/$1');
-$routes->get( 'send_news_latter/contacts/export',             'send_news_latter\Contacts::export');
-$routes->get( 'send_news_latter/contacts/export_suppression', 'send_news_latter\Contacts::export_suppression');
-$routes->get( 'send_news_latter/imports',                     'send_news_latter\Imports::index');
-$routes->post('send_news_latter/imports/upload',              'send_news_latter\Imports::upload');
-$routes->get( 'send_news_latter/imports/result/(:num)',       'send_news_latter\Imports::result/$1');
-$routes->get( 'send_news_latter/imports/issues/(:num)',       'send_news_latter\Imports::issues/$1');
-$routes->get( 'send_news_latter/groups',                      'send_news_latter\Groups::index');
-$routes->post('send_news_latter/groups/save',                 'send_news_latter\Groups::save');
-$routes->post('send_news_latter/groups/delete/(:num)',        'send_news_latter\Groups::delete/$1');
-$routes->get( 'send_news_latter/sync',                        'send_news_latter\Sync::index');
-$routes->post('send_news_latter/sync/start',                  'send_news_latter\Sync::start');
-$routes->post('send_news_latter/sync/load_existing',          'send_news_latter\Sync::load_existing');
-$routes->post('send_news_latter/sync/run',                   'send_news_latter\Sync::run');
-$routes->get( 'send_news_latter/sync/cron',                   'send_news_latter\Sync::cron');
+// Same routes under two addresses: newsletter/… (used by every page and link) and the old send_news_latter/…
+// (kept for the Amazon SNS webhook, the cron URLs and links in emails already sent). Folders stay send_news_latter.
+foreach (['newsletter', 'send_news_latter'] as $nlp) {
+$routes->get( $nlp . '/dashboard',                   'send_news_latter\Dashboard::index');
+$routes->get( $nlp . '/contacts',                    'send_news_latter\Contacts::index');
+$routes->get( $nlp . '/contacts/add',                'send_news_latter\Contacts::form');
+$routes->get( $nlp . '/contacts/edit/(:num)',        'send_news_latter\Contacts::form/$1');
+$routes->post($nlp . '/contacts/save',               'send_news_latter\Contacts::save');
+$routes->get( $nlp . '/contacts/view/(:num)',        'send_news_latter\Contacts::view/$1');
+$routes->get( $nlp . '/contacts/export',             'send_news_latter\Contacts::export');
+$routes->get( $nlp . '/contacts/export_suppression', 'send_news_latter\Contacts::export_suppression');
+$routes->get( $nlp . '/imports',                     'send_news_latter\Imports::index');
+$routes->post($nlp . '/imports/upload',              'send_news_latter\Imports::upload');
+$routes->post($nlp . '/imports/process/(:num)',      'send_news_latter\Imports::process/$1');
+$routes->get( $nlp . '/imports/history',             'send_news_latter\Imports::history');
+$routes->get( $nlp . '/imports/result/(:num)',      'send_news_latter\Imports::result/$1');
+$routes->get( $nlp . '/imports/issues/(:num)',       'send_news_latter\Imports::issues/$1');
+$routes->get( $nlp . '/groups',                      'send_news_latter\Groups::index');
+$routes->post($nlp . '/groups/save',                 'send_news_latter\Groups::save');
+$routes->get( $nlp . '/groups/duplicates/(:num)',    'send_news_latter\Groups::duplicates/$1');
+$routes->post($nlp . '/groups/delete/(:num)',        'send_news_latter\Groups::delete/$1');
+$routes->post($nlp . '/groups/set_default/(:num)',   'send_news_latter\Groups::set_default/$1');
+$routes->get( $nlp . '/campaigns',                   'send_news_latter\Campaigns::index');
+$routes->get( $nlp . '/campaigns/add',               'send_news_latter\Campaigns::form');
+$routes->get( $nlp . '/campaigns/edit/(:num)',       'send_news_latter\Campaigns::form/$1');
+$routes->post($nlp . '/campaigns/save',              'send_news_latter\Campaigns::save');
+$routes->post($nlp . '/campaigns/share_image/(:num)', 'send_news_latter\Campaigns::share_image/$1');
+$routes->post($nlp . '/campaigns/duplicate/(:num)',  'send_news_latter\Campaigns::duplicate/$1');
+$routes->post($nlp . '/campaigns/delete/(:num)',     'send_news_latter\Campaigns::delete/$1');
+$routes->post($nlp . '/campaigns/render',            'send_news_latter\Campaigns::render');
+$routes->post($nlp . '/campaigns/check_links',       'send_news_latter\Campaigns::check_links');
+$routes->get( $nlp . '/campaigns/send/(:num)',       'send_news_latter\Campaigns::send/$1');
+$routes->post($nlp . '/campaigns/audience_count',    'send_news_latter\Campaigns::audience_count');
+$routes->post($nlp . '/campaigns/queue/(:num)',      'send_news_latter\Campaigns::queue/$1');
+$routes->post($nlp . '/campaigns/control/(:num)',    'send_news_latter\Campaigns::control/$1');
+$routes->get( $nlp . '/campaigns/progress/(:num)',   'send_news_latter\Campaigns::progress/$1');
+// Public (no login): recipients' unsubscribe + view-in-browser, and the sending cron.
+$routes->get( $nlp . '/u/(:segment)',                'send_news_latter\Newsletter::unsubscribe/$1');
+$routes->post($nlp . '/u/(:segment)',                'send_news_latter\Newsletter::unsubscribe/$1');
+$routes->get( $nlp . '/v/(:segment)',                'send_news_latter\Newsletter::view/$1');
+$routes->get( $nlp . '/send-cron',                   'send_news_latter\Newsletter::sendCron');
+// Public website forms: subscribe (page / footer / popup), confirm link, unsubscribe-from-all, widget script.
+$routes->get( $nlp . '/widget.js',                   'send_news_latter\Newsletter::widget');
+$routes->get( $nlp . '/form-token',                  'send_news_latter\Newsletter::formToken');
+$routes->get( $nlp . '/subscribe',                   'send_news_latter\Newsletter::subscribe');
+$routes->post($nlp . '/subscribe',                   'send_news_latter\Newsletter::subscribe');
+$routes->get( $nlp . '/confirm/(:segment)',          'send_news_latter\Newsletter::confirm/$1');
+$routes->post($nlp . '/confirm/(:segment)',          'send_news_latter\Newsletter::confirm/$1');
+$routes->get( $nlp . '/unsubscribe',                 'send_news_latter\Newsletter::optout');
+$routes->post($nlp . '/unsubscribe',                 'send_news_latter\Newsletter::optout');
+$routes->get( $nlp . '/unsubscribe/sent',            'send_news_latter\Newsletter::optoutSent');
+$routes->post($nlp . '/api/unsubscribe-request',     'send_news_latter\Newsletter::apiUnsubscribeRequest');
+$routes->post($nlp . '/api/web-sync',                'send_news_latter\Newsletter::apiWebSync');
+$routes->get( $nlp . '/unsubscribe/confirm/(:segment)', 'send_news_latter\Newsletter::optoutConfirm/$1');
+$routes->post($nlp . '/unsubscribe/confirm/(:segment)', 'send_news_latter\Newsletter::optoutConfirm/$1');
+$routes->post($nlp . '/campaigns/device_size',     'send_news_latter\Campaigns::device_size');
+$routes->post($nlp . '/campaigns/add_target',      'send_news_latter\Campaigns::add_target');
+$routes->post($nlp . '/campaigns/delete_target/(:num)', 'send_news_latter\Campaigns::delete_target/$1');
+$routes->post($nlp . '/campaigns/ai_check',        'send_news_latter\Campaigns::ai_check');
+$routes->post($nlp . '/campaigns/ai',              'send_news_latter\Campaigns::ai');
+$routes->get( $nlp . '/campaigns/ai_status/(:segment)', 'send_news_latter\Campaigns::ai_status/$1');
+$routes->get( $nlp . '/campaigns/images',            'send_news_latter\Campaigns::images');
+$routes->post($nlp . '/campaigns/image_upload',      'send_news_latter\Campaigns::image_upload');
+$routes->post($nlp . '/campaigns/zip_chunk',         'send_news_latter\Campaigns::zip_chunk');
+$routes->post($nlp . '/campaigns/zip_finish',        'send_news_latter\Campaigns::zip_finish');
+$routes->post($nlp . '/campaigns/package_download',  'send_news_latter\Campaigns::package_download');
+$routes->post($nlp . '/campaigns/send_test',       'send_news_latter\Campaigns::send_test');
+$routes->get( $nlp . '/campaigns/preview/(:num)',    'send_news_latter\Campaigns::preview/$1');
+$routes->get( $nlp . '/campaigns/html/(:num)',       'send_news_latter\Campaigns::html/$1');
+$routes->get( $nlp . '/login',                     'send_news_latter\Auth::login');
+$routes->post($nlp . '/login',                     'send_news_latter\Auth::login');
+$routes->get( $nlp . '/logout',                    'send_news_latter\Auth::logout');
+$routes->get( $nlp . '/sync',                      'send_news_latter\Sync::moved'); // old Contact Sync page: hidden, goes to Automatic Sync
+$routes->get( $nlp . '/sync/report',                'send_news_latter\Sync::moved'); // old Sync Report page: hidden, goes to Automatic Sync
+$routes->get( $nlp . '/sync/report/export',         'send_news_latter\Sync::report_export');
+$routes->get( $nlp . '/sync/auto',                  'send_news_latter\Sync::auto');
+$routes->get( $nlp . '/sync/auto/export',           'send_news_latter\Sync::auto_export');
+$routes->post($nlp . '/sync/start',                  'send_news_latter\Sync::start');
+$routes->post($nlp . '/sync/load_existing',          'send_news_latter\Sync::load_existing');
+$routes->post($nlp . '/sync/set_list',              'send_news_latter\Sync::set_list');
+$routes->post($nlp . '/sync/run',                  'send_news_latter\Sync::run');
+$routes->post($nlp . '/webhooks/ses',                'send_news_latter\Webhooks::ses');
+$routes->get( $nlp . '/sync/cron',                  'send_news_latter\Sync::cron');
+$routes->get( $nlp . '/reports',                    'send_news_latter\Reports::index');
+$routes->get( $nlp . '/reports/campaign/(:num)',     'send_news_latter\Reports::campaign/$1');
+$routes->get( $nlp . '/reports/campaign/(:num)/export', 'send_news_latter\Reports::campaign_export/$1');
+$routes->get( $nlp . '/reports/amazon',             'send_news_latter\Reports::amazon');
+$routes->get( $nlp . '/reports/consent',            'send_news_latter\Reports::consent');
+$routes->get( $nlp . '/reports/export',             'send_news_latter\Reports::export');
+}
 
 // --- Declaration Sign (public, no login — reached via emailed signing link) ---
 $routes->get( 'declaration/sign/(:any)/pdf',       'Declaration\Sign::pdf/$1');

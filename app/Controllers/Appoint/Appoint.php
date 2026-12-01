@@ -220,6 +220,13 @@ class Appoint extends BaseController
                     ->with('slot_error', 'Please select an Office Location.');
             }
 
+            // Team member ka slot pehle se booked ho to save/confirm na ho (sirf Pending/Confirmed; Completed/Cancelled par check nahi)
+            if ($newAssigned !== '' && in_array($newStatus, [0, 1], true) && !empty($newDate) && !empty($newTime)
+                && $Appoint->isMemberSlotTaken($newDate, $newTime, $newAssigned, $id)) {
+                return redirect()->back()->withInput()
+                    ->with('slot_error', $newAssigned . ' already has an appointment on this date and time. Please choose a different slot or team member.');
+            }
+
             $Appoint->update($id, [
                 'client_email'       => $this->request->getPost('client_email'),
                 'client_phone'       => $this->request->getPost('client_phone'),

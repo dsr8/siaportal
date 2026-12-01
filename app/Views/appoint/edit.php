@@ -151,7 +151,7 @@
 
                             <?php if (session()->getFlashdata('slot_error')): ?>
                                 <div style="background:#fde8e8;border:1px solid #f5c6c6;color:#a00;padding:10px 14px;border-radius:6px;margin-bottom:14px;">
-                                    &#9888; <?php echo session()->getFlashdata('slot_error'); ?>
+                                    &#9888; <?php echo htmlspecialchars(session()->getFlashdata('slot_error')); ?>
                                 </div>
                             <?php endif; ?>
 
@@ -420,12 +420,15 @@
         var date  = document.getElementById('appt_date').value;
         var time  = document.getElementById('appt_time').value;
         var badge = document.getElementById('availBadge');
-        if (!date || !time) { alert('Please select a date and time first.'); return; }
+        var member = ($('#assignedToSelect').val() || '').trim();
+        if (!date || !time) { badge.className = 'avail-badge avail-no'; badge.textContent = 'Please select a date and time first.'; return; }
+        if (!member) { badge.className = 'avail-badge avail-no'; badge.textContent = 'Select a team member first.'; return; }
         badge.className = 'avail-badge';
         badge.textContent = 'Checking...';
         var form = new FormData();
         form.append('appointment_date', date);
         form.append('appointment_time', time);
+        form.append('team_member', member);
         form.append('exclude_id', '<?php echo (int)$appointment['id']; ?>');
         fetch(BASE + 'appoint/Appoint/check_availability', { method: 'POST', body: form })
             .then(function(r) { return r.json(); })

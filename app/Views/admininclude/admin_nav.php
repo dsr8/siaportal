@@ -159,6 +159,8 @@
                                 Invitation Received
                             </a>
                               <!---->
+                                  <?php // Send Newsletter: only mkj@ (.env nl.allowed_user_ids) — client point 8, 2026-11-24 ?>
+                                  <?php if (\App\Libraries\send_news_latter\Nl_access::canUse()): ?>
                                   <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#newsletterMenu" aria-expanded="false" aria-controls="newsletterMenu"
                                 ><div class="sb-nav-link-icon"><i style="color:#3b82f6" class="fas fa-paper-plane"></i></div>
                                 Send Newsletter
@@ -166,13 +168,15 @@
                             ></a>
                             <div class="collapse" id="newsletterMenu" aria-labelledby="headingtwo" data-parent="#sidenavAccordion">
                                 <nav class="sb-sidenav-menu-nested nav">
-                                    <a class="nav-link" href="<?php echo base_url();?>/send_news_latter/dashboard">Dashboard</a>
-                                    <a class="nav-link" href="<?php echo base_url();?>/send_news_latter/contacts">Contacts</a>
-                                    <a class="nav-link" href="<?php echo base_url();?>/send_news_latter/imports">Import Contacts</a>
-                                    <a class="nav-link" href="<?php echo base_url();?>/send_news_latter/groups">Groups</a>
-                                    <a class="nav-link" href="<?php echo base_url();?>/send_news_latter/sync">Contact Sync</a>
-                                </nav>
+                                    <a class="nav-link" href="<?php echo base_url();?>/newsletter/dashboard">Dashboard</a>
+                                    <a class="nav-link" href="<?php echo base_url();?>/newsletter/campaigns">Newsletters</a>
+                                    <a class="nav-link" href="<?php echo base_url();?>/newsletter/reports">Reports</a>
+                                    <a class="nav-link" href="<?php echo base_url();?>/newsletter/contacts">Contacts</a>
+                                    <a class="nav-link" href="<?php echo base_url();?>/newsletter/groups">Lists</a>
+                                    <a class="nav-link" href="<?php echo base_url();?>/newsletter/imports">Upload Emails</a>
+                                    <a class="nav-link" href="<?php echo base_url();?>/newsletter/imports/history">Upload Reports</a>                                </nav>
                             </div>
+                                  <?php endif; ?>
                               <!---->
                             <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts"
                                 ><div class="sb-nav-link-icon"><i style="color:#F4B400" class="fa fa-user-circle"></i></div>

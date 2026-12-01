@@ -27,6 +27,9 @@ class Nl_contact_model extends Model
     // Detail columns an import or manual edit may fill. Blank values never overwrite.
     public const DETAIL_FIELDS = ['first_name', 'last_name', 'phone', 'country', 'city'];
 
+    // Column sizes in tbl_nl_contact.
+    private const FIELD_LEN = ['first_name' => 100, 'last_name' => 100, 'phone' => 40, 'country' => 100, 'city' => 100, 'source' => 100];
+
     public static function normalizeEmail(?string $email): string
     {
         return strtolower(trim((string) $email));
@@ -36,6 +39,296 @@ class Nl_contact_model extends Model
     public static function isValidEmail(string $email): bool
     {
         return $email !== '' && strlen($email) <= 191 && filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+    }
+
+    // Plain words for the "Emails not added" report.
+    public static function invalidReason(string $email): string
+    {
+        if ($email === '') {
+            return 'Email is empty';
+        }
+        if (strpos($email, '@') === false) {
+            return 'Not an email (no @ sign)';
+        }
+        if (preg_match('/\s/u', $email)) {
+            return 'Email has a space in it';
+        }
+        return 'Invalid email format';
+    }
+
+    /**
+     * Puts contacts that already exist into a list. Never creates a contact or changes details.
+     * Blocked contacts are not added; INSERT IGNORE + the (contact_id, group_id) key mean an
+     * email is never twice in one list. $emails must be normalised and unique.
+     */
+    public function addExistingToList(array $emails, int $groupId): array
+    {
+        $out = ['matched' => 0, 'list_added' => 0, 'already_in_list' => 0, 'blocked' => 0];
+        $now = date('Y-m-d H:i:s');
+        foreach (array_chunk($emails, 1000) as $chunk) {
+            $all = $this->db->table($this->table)->select('id, status')->whereIn('email', $chunk)->get()->getResultArray();
+            if (empty($all)) {
+                continue;
+            }
+            $out['matched'] += count($all);
+            $have = array_flip(array_column($this->db->table('tbl_nl_contact_group')->select('contact_id')
+                ->where('group_id', $groupId)->whereIn('contact_id', array_column($all, 'id'))->get()->getResultArray(), 'contact_id'));
+            $values = [];
+            foreach ($all as $a) {
+                if (self::isBlocked($a['status'])) {
+                    $out['blocked']++;
+                } elseif (isset($have[$a['id']])) {
+                    $out['already_in_list']++;
+                } else {
+                    $values[] = '(' . (int) $a['id'] . ',' . $groupId . ',' . $this->db->escape($now) . ')';
+                }
+            }
+            if (!empty($values)) {
+                $this->db->query('INSERT IGNORE INTO tbl_nl_contact_group (contact_id, group_id, insert_on) VALUES ' . implode(',', $values));
+                $added = (int) $this->db->affectedRows();
+                $out['list_added'] += $added;
+                $out['already_in_list'] += count($values) - $added; // added by someone else a moment ago
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Unsubscribe from the link in an email (spec 12). Also stops this person's emails that are still
+     * queued in any campaign. A stronger block (hard bounce / complaint) stays as it is.
+     * Returns 'unsubscribed' | 'already' | 'not_found'.
+     * A real change is written to the subscribe/unsubscribe log (campaign or General, channel) — that log
+     * drives the report and the client + team emails. $notify false = old record, no emails.
+     */
+    public function unsubscribe(int $contactId, string $reason, ?int $campaignId = null, string $channel = 'email_link', bool $notify = true, ?string $when = null): string
+    {
+        $c = $this->db->table($this->table)->where('id', $contactId)->get()->getRowArray();
+        if (!$c) {
+            return 'not_found';
+        }
+        $now = date('Y-m-d H:i:s');
+        $this->db->transStart();
+        // Queued emails not yet sent are dropped, in every campaign.
+        $this->db->table('tbl_nl_send')->where('contact_id', $contactId)->where('status', 'queued')
+            ->update(['status' => 'skipped', 'error' => 'Unsubscribed']);
+        $done = 'already';
+        if ((self::BLOCK_RANK[$c['status']] ?? 0) < self::BLOCK_RANK['unsubscribed']) {
+            $this->db->table($this->table)->where('id', $contactId)->update(['status' => 'unsubscribed', 'update_on' => $now]
+                + self::statusDates('unsubscribed', $now, mb_substr($reason, 0, 255)));
+            $this->db->table('tbl_nl_contact_history')->insert([
+                'contact_id' => $contactId, 'event' => 'status', 'old_status' => $c['status'], 'new_status' => 'unsubscribed',
+                'detail' => mb_substr($reason . ($campaignId ? ' (newsletter #' . $campaignId . ')' : ''), 0, 255),
+                'source' => 'unsubscribe_link', 'created_by' => null, 'insert_on' => $now,
+            ]);
+            if ($campaignId) {
+                $this->db->query('UPDATE tbl_nl_campaign SET unsubscribes = unsubscribes + 1 WHERE id = ?', [$campaignId]);
+            }
+            $done = 'unsubscribed';
+        }
+        $this->db->transComplete();
+        if ($done === 'unsubscribed') {
+            (new Nl_consent_model())->log('unsubscribe', $contactId, (string) $c['email'], $campaignId, $channel, $reason, $c['status'], $notify, $notify ? null : $when);
+        }
+        return $done;
+    }
+
+    // ── website subscribe forms (footer form, popup, subscribe page) — double opt-in ──
+
+    /**
+     * Someone asked to subscribe on the website. A new address is saved as "pending"; nothing else
+     * changes until they click the confirm link. Returns 'pending' (send the confirm email) |
+     * 'already' (subscribed) | 'blocked' (hard bounce / spam complaint — never mailed again).
+     * An unsubscribed person keeps that status until they confirm again.
+     */
+    public function subscribeRequest(string $email, string $firstName, string $source): string
+    {
+        $email = self::normalizeEmail($email);
+        $now = date('Y-m-d H:i:s');
+        $c = $this->findByEmail($email);
+        if ($c && in_array($c['status'], ['hard_bounced', 'complained'], true)) {
+            return 'blocked';
+        }
+        if ($c && $c['status'] === 'subscribed') {
+            return 'already';
+        }
+        $firstName = mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags($firstName))), 0, 100);
+        if (!$c) {
+            $this->db->table($this->table)->insert(['email' => $email, 'first_name' => $firstName !== '' ? $firstName : null,
+                'source' => mb_substr($source, 0, 100), 'status' => 'pending', 'consent_status' => 'unknown', 'insert_on' => $now, 'update_on' => $now]);
+            $this->addHistory((int) $this->db->insertID(), 'created', null, 'pending', 'Subscribed on the website — waiting for the email confirmation', $source, null);
+            return 'pending';
+        }
+        $upd = [];
+        if ($c['status'] === 'not_subscribed') {
+            $upd['status'] = 'pending';
+        }
+        if ($firstName !== '' && trim((string) $c['first_name']) === '') {
+            $upd['first_name'] = $firstName;
+        }
+        if ($upd) {
+            $this->db->table($this->table)->where('id', $c['id'])->update($upd + ['update_on' => $now]);
+        }
+        $this->addHistory((int) $c['id'], 'status', $c['status'], $upd['status'] ?? $c['status'], 'Asked to subscribe on the website — confirmation email sent', $source, null);
+        return 'pending';
+    }
+
+    /**
+     * The person clicked "Confirm my subscription": subscribed, with the consent recorded (CASL), and
+     * put into list $groupId. Returns 'subscribed' | 'already' | 'blocked'.
+     */
+    public function confirmSubscription(string $email, string $source, ?int $groupId): string
+    {
+        $email = self::normalizeEmail($email);
+        $now = date('Y-m-d H:i:s');
+        $c = $this->findByEmail($email);
+        if ($c && in_array($c['status'], ['hard_bounced', 'complained'], true)) {
+            return 'blocked';
+        }
+        if (!$c) { // e.g. removed by the team after asking — the person still asked for it
+            $this->db->table($this->table)->insert(['email' => $email, 'source' => mb_substr($source, 0, 100), 'status' => 'pending', 'insert_on' => $now]);
+            $c = $this->findByEmail($email);
+        }
+        $res = 'already';
+        if ($c['status'] !== 'subscribed') {
+            $this->db->table($this->table)->where('id', $c['id'])->update([
+                'status' => 'subscribed', 'consent_status' => 'given', 'consent_source' => mb_substr('Double opt-in: ' . $source, 0, 100),
+                'consent_at' => $now, 'confirmed_at' => $now, 'update_on' => $now,
+            ]);
+            $this->addHistory((int) $c['id'], 'status', $c['status'], 'subscribed', 'Confirmed the subscription by email (double opt-in)', $source, null);
+            (new Nl_consent_model())->log('subscribe', (int) $c['id'], $email, null, 'email_confirm', 'Clicked the confirm link in the email', $c['status']);
+            $res = 'subscribed';
+        }
+        if ($groupId) {
+            $this->db->query('INSERT IGNORE INTO tbl_nl_contact_group (contact_id, group_id, insert_on) VALUES (?, ?, ?)', [(int) $c['id'], $groupId, $now]);
+        }
+        return $res;
+    }
+
+    /** Unsubscribe-from-everything page (after the email link was clicked). 'unsubscribed' | 'already' | 'not_found'. */
+    public function unsubscribeByEmail(string $email, string $reason, string $channel = 'unsubscribe_page'): string
+    {
+        $c = $this->findByEmail($email);
+        return $c ? $this->unsubscribe((int) $c['id'], $reason, null, $channel) : 'not_found';
+    }
+
+    // ── website forms (www.siaimmigration.com/nl/subscribe and Home/unsubscribe), run by the Contact Sync ──
+
+    /**
+     * Website subscribe form: subscribed at once (consent = the ticked box on the form) and put into list $groupId.
+     * Returns [result, contact_id, detail]. result:
+     *   subscribed   new contact, or a Not subscribed / Pending contact that is now Subscribed
+     *   already      was Subscribed already (only added to the list if missing)
+     *   was_unsubscribed  unsubscribed before → stays Unsubscribed (only their own email-confirm click can change it)
+     *   blocked      hard bounce / spam complaint → never mailed again
+     *   invalid      not an email address
+     */
+    public function webSubscribe(string $email, string $firstName, ?int $groupId, string $source, string $consentText, bool $notify = true, ?string $when = null): array
+    {
+        $r = $this->webSubscribeDo($email, $firstName, $groupId, $source, $consentText);
+        if ($r[0] === 'subscribed') {
+            (new Nl_consent_model())->log('subscribe', $r[1], $email, null, 'website_form', null, $r[3] ?? null, $notify, $notify ? null : $when);
+        }
+        return [$r[0], $r[1], $r[2]];
+    }
+
+    private function webSubscribeDo(string $email, string $firstName, ?int $groupId, string $source, string $consentText): array
+    {
+        $email = self::normalizeEmail($email);
+        if (!self::isValidEmail($email)) {
+            return ['invalid', null, self::invalidReason($email)];
+        }
+        $now = date('Y-m-d H:i:s');
+        $firstName = mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags($firstName))), 0, 100);
+        $c = $this->findByEmail($email);
+        if (!$c) {
+            $id = $this->insertNew(['email' => $email, 'first_name' => $firstName !== '' ? $firstName : null,
+                'source' => mb_substr($source, 0, 100), 'status' => 'subscribed', 'consent_source' => mb_substr($consentText, 0, 100),
+                'created_by' => null, 'insert_on' => $now, 'update_on' => $now] + self::statusDates('subscribed', $now));
+            if ($id) {
+                $this->addHistory($id, 'created', null, 'subscribed', 'Subscribed on the website form', $source, null);
+                $this->addToList($id, $groupId, $now);
+                return ['subscribed', $id, 'New contact, Subscribed'];
+            }
+            $c = $this->findByEmail($email); // added at the same moment by an upload / sync
+            if (!$c) {
+                throw new \RuntimeException('Could not save contact ' . $email);
+            }
+        }
+        $id = (int) $c['id'];
+        if (in_array($c['status'], ['hard_bounced', 'complained'], true)) {
+            return ['blocked', $id, 'Kept as ' . self::STATUSES[$c['status']] . ' — never mailed again'];
+        }
+        if ($c['status'] === 'unsubscribed') {
+            return ['was_unsubscribed', $id, 'Unsubscribed earlier — kept Unsubscribed'];
+        }
+        if ($c['status'] === 'subscribed') {
+            $this->addToList($id, $groupId, $now);
+            return ['already', $id, 'Already Subscribed'];
+        }
+        $upd = ['status' => 'subscribed', 'consent_source' => mb_substr($consentText, 0, 100), 'update_on' => $now] + self::statusDates('subscribed', $now);
+        if ($firstName !== '' && trim((string) $c['first_name']) === '') {
+            $upd['first_name'] = $firstName;
+        }
+        // never over a block that arrived a moment ago
+        $this->db->table($this->table)->where('id', $id)->whereNotIn('status', array_keys(self::BLOCK_RANK))->update($upd);
+        if ($this->db->affectedRows() < 1) {
+            return ['was_unsubscribed', $id, 'Blocked a moment ago — not changed'];
+        }
+        $this->addHistory($id, 'status', $c['status'], 'subscribed', 'Subscribed on the website form', $source, null);
+        $this->addToList($id, $groupId, $now);
+        return ['subscribed', $id, self::STATUSES[$c['status']] . ' → Subscribed', $c['status']];
+    }
+
+    /**
+     * Website unsubscribe form (and its old records): Unsubscribed at once, emails still queued are dropped.
+     * An address we never had is saved as an Unsubscribed contact, so a later upload / sync can never mail it.
+     * Returns [result, contact_id, detail]: unsubscribed | added_unsubscribed | already | invalid.
+     */
+    public function webUnsubscribe(string $email, string $reason, string $source, bool $notify = true, ?string $when = null): array
+    {
+        $email = self::normalizeEmail($email);
+        if (!self::isValidEmail($email)) {
+            return ['invalid', null, self::invalidReason($email)];
+        }
+        $reason = mb_substr('Website unsubscribe form' . (trim($reason) !== '' ? ': ' . trim($reason) : ''), 0, 255);
+        $c = $this->findByEmail($email);
+        if (!$c) {
+            $now = date('Y-m-d H:i:s');
+            $id = $this->insertNew(['email' => $email, 'source' => mb_substr($source, 0, 100), 'status' => 'unsubscribed',
+                'created_by' => null, 'insert_on' => $now, 'update_on' => $now] + self::statusDates('unsubscribed', $now, $reason));
+            if ($id) {
+                $this->addHistory($id, 'suppressed', null, 'unsubscribed', $reason, $source, null);
+                (new Nl_consent_model())->log('unsubscribe', $id, $email, null, 'website_form', $reason, null, $notify, $notify ? null : $when);
+                return ['added_unsubscribed', $id, 'Not a contact before — saved as Unsubscribed so it is never mailed'];
+            }
+            $c = $this->findByEmail($email);
+            if (!$c) {
+                throw new \RuntimeException('Could not save contact ' . $email);
+            }
+        }
+        $old = $c['status'];
+        $done = $this->unsubscribe((int) $c['id'], $reason, null, 'website_form', $notify, $when); // website form = General
+        return $done === 'unsubscribed'
+            ? ['unsubscribed', (int) $c['id'], self::STATUSES[$old] . ' → Unsubscribed']
+            : ['already', (int) $c['id'], 'Already ' . (self::STATUSES[$old] ?? $old)];
+    }
+
+    /** Inserts a contact; 0 when the email already exists (someone added it a moment ago). */
+    private function insertNew(array $row): int
+    {
+        try {
+            $ok = $this->db->table($this->table)->insert($row);
+        } catch (\Throwable $e) {
+            return 0; // duplicate email (unique key)
+        }
+        return $ok ? (int) $this->db->insertID() : 0;
+    }
+
+    private function addToList(int $contactId, ?int $groupId, string $now): void
+    {
+        if ($groupId) {
+            $this->db->query('INSERT IGNORE INTO tbl_nl_contact_group (contact_id, group_id, insert_on) VALUES (?, ?, ?)', [$contactId, $groupId, $now]);
+        }
     }
 
     public static function isBlocked(?string $status): bool
@@ -71,7 +364,7 @@ class Nl_contact_model extends Model
         return array_column($rows, 'source');
     }
 
-    // $filters: q (email/name/phone), status, group_id, source, blocked_only
+    // $filters: q (email/name/phone), status, group_id, source, sources (list), from / to (Y-m-d, date added), blocked_only
     private function listQuery(array $filters)
     {
         $b = $this->db->table($this->table . ' c');
@@ -87,6 +380,15 @@ class Nl_contact_model extends Model
         }
         if (!empty($filters['source'])) {
             $b->where('c.source', $filters['source']);
+        }
+        if (!empty($filters['sources'])) {
+            $b->whereIn('c.source', (array) $filters['sources']);
+        }
+        if (!empty($filters['from'])) {
+            $b->where('c.insert_on >=', $filters['from'] . ' 00:00:00');
+        }
+        if (!empty($filters['to'])) {
+            $b->where('c.insert_on <=', $filters['to'] . ' 23:59:59');
         }
         if (!empty($filters['group_id'])) {
             $b->where('c.id IN (SELECT contact_id FROM tbl_nl_contact_group WHERE group_id = ' . (int) $filters['group_id'] . ')', null, false);
@@ -284,7 +586,9 @@ class Nl_contact_model extends Model
         $by        = $opt['by'] ?? null;
         $now       = date('Y-m-d H:i:s');
 
-        $res = ['processed' => 0, 'added' => 0, 'updated' => 0, 'duplicates' => 0, 'invalid' => 0, 'blocked' => 0, 'issues' => []];
+        $res = ['processed' => 0, 'added' => 0, 'updated' => 0, 'duplicates' => 0, 'invalid' => 0, 'blocked' => 0,
+                'list_added' => 0, 'already_in_list' => 0, 'issues' => []];
+        $toList = $groupId && $type === 'contacts';
 
         // 1) Validate + de-duplicate inside the file itself.
         $clean = [];
@@ -293,7 +597,7 @@ class Nl_contact_model extends Model
             $email = self::normalizeEmail($r['email'] ?? '');
             if (!self::isValidEmail($email)) {
                 $res['invalid']++;
-                $res['issues'][] = [$r['_row'], $r['email'] ?? '', 'invalid', 'Invalid email format', $r['_raw']];
+                $res['issues'][] = [$r['_row'], $r['email'] ?? '', 'invalid', self::invalidReason($email), $r['_raw']];
                 continue;
             }
             if (isset($clean[$email])) {
@@ -302,6 +606,12 @@ class Nl_contact_model extends Model
                 continue;
             }
             $r['email'] = $email;
+            // Fit the column sizes, so a long CRM / file value never fails the insert in strict SQL mode.
+            foreach (self::FIELD_LEN as $f => $len) {
+                if (isset($r[$f]) && is_string($r[$f])) {
+                    $r[$f] = mb_substr(trim($r[$f]), 0, $len);
+                }
+            }
             $clean[$email] = $r;
         }
 
@@ -338,14 +648,18 @@ class Nl_contact_model extends Model
                 }
 
                 $upd = [];
-                foreach (self::DETAIL_FIELDS as $f) {
-                    $v = trim((string) ($r[$f] ?? ''));
-                    if ($v !== '' && $v !== (string) $old[$f]) {
-                        $upd[$f] = $v;
+                // A blocked contact (unsubscribed / hard bounced / complained) is frozen: no
+                // upload, sync or suppression import changes its name, phone, country, city or CRM link.
+                if (!self::isBlocked($old['status'])) {
+                    foreach (self::DETAIL_FIELDS as $f) {
+                        $v = trim((string) ($r[$f] ?? ''));
+                        if ($v !== '' && $v !== (string) $old[$f]) {
+                            $upd[$f] = $v;
+                        }
                     }
-                }
-                if (!empty($r['prospect_id']) && empty($old['prospect_id'])) {
-                    $upd['prospect_id'] = (int) $r['prospect_id']; // CRM link: filled once, never replaced
+                    if (!empty($r['prospect_id']) && empty($old['prospect_id'])) {
+                        $upd['prospect_id'] = (int) $r['prospect_id']; // CRM link: filled once, never replaced
+                    }
                 }
                 $statusChange = null;
                 $blockedRow   = false;
@@ -356,9 +670,9 @@ class Nl_contact_model extends Model
                         $statusChange = $newStatus;
                     }
                 } elseif (self::isBlocked($old['status'])) {
-                    $blockedRow = true; // counted once, as blocked — details may still be filled in below
+                    $blockedRow = true; // counted once, as blocked — nothing about it is changed
                     $res['blocked']++;
-                    $res['issues'][] = [$r['_row'], $email, 'blocked', 'Kept as ' . self::STATUSES[$old['status']], $r['_raw']];
+                    $res['issues'][] = [$r['_row'], $email, 'blocked', 'Kept as ' . self::STATUSES[$old['status']] . ($toList ? ' — not added to the list, details not changed' : ' — details not changed'), $r['_raw']];
                 } elseif ($newStatus === 'subscribed' && $old['status'] !== 'subscribed') {
                     $statusChange = 'subscribed';
                 }
@@ -372,7 +686,8 @@ class Nl_contact_model extends Model
                 }
 
                 if (empty($upd)) {
-                    if (!$blockedRow) {
+                    // List import: an existing contact is fine — it is judged by list membership below.
+                    if (!$blockedRow && !$toList) {
                         $res['duplicates']++;
                         $res['issues'][] = [$r['_row'], $email, 'duplicate', 'Already exists, nothing to update', $r['_raw']];
                     }
@@ -380,7 +695,12 @@ class Nl_contact_model extends Model
                 }
 
                 $upd['update_on'] = $now;
-                $this->db->table($this->table)->where('id', $old['id'])->update($upd);
+                $q = $this->db->table($this->table)->where('id', $old['id']);
+                if ($type !== 'suppression') {
+                    // An unsubscribe / bounce that landed after the read above always wins.
+                    $q->whereNotIn('status', array_keys(self::BLOCK_RANK));
+                }
+                $q->update($upd);
                 if (!$blockedRow) {
                     $res['updated']++;
                 }
@@ -403,20 +723,35 @@ class Nl_contact_model extends Model
                 $this->db->table('tbl_nl_contact_history')->insertBatch($history);
             }
 
-            // Group membership for every valid contact row in this chunk (new + existing).
-            if ($groupId && $type === 'contacts') {
-                $all = $this->db->table($this->table)->select('id')->whereIn('email', array_keys($chunk))->get()->getResultArray();
+            // List membership for every valid contact row in this chunk (new + existing).
+            // One email can be in many lists, but never twice in one list: rows already in the
+            // list are skipped and reported, and INSERT IGNORE + the (contact_id, group_id)
+            // primary key stop a duplicate even if two uploads run at the same moment.
+            if ($toList) {
+                $all = $this->db->table($this->table)->select('id, email, status')->whereIn('email', array_keys($chunk))->get()->getResultArray();
                 $have = $this->db->table('tbl_nl_contact_group')->select('contact_id')->where('group_id', $groupId)
                     ->whereIn('contact_id', array_column($all, 'id'))->get()->getResultArray();
                 $haveIds = array_flip(array_column($have, 'contact_id'));
-                $links = [];
+                $values = [];
                 foreach ($all as $a) {
-                    if (!isset($haveIds[$a['id']])) {
-                        $links[] = ['contact_id' => (int) $a['id'], 'group_id' => $groupId, 'insert_on' => $now];
+                    // Blocked (unsubscribed / bounced / complained) emails are counted ONLY as
+                    // "blocked" above and are not put into the list, so every row lands in exactly
+                    // one bucket: added + already in list + repeated + invalid + blocked = total.
+                    if (self::isBlocked($a['status'])) {
+                        continue;
                     }
+                    if (isset($haveIds[$a['id']])) {
+                        $res['already_in_list']++;
+                        $res['duplicates']++;
+                        $r = $chunk[$a['email']] ?? ['_row' => 0, '_raw' => []];
+                        $res['issues'][] = [$r['_row'], $a['email'], 'duplicate', 'Already in this list', $r['_raw']];
+                        continue;
+                    }
+                    $values[] = '(' . (int) $a['id'] . ',' . $groupId . ',' . $this->db->escape($now) . ')';
                 }
-                if (!empty($links)) {
-                    $this->db->table('tbl_nl_contact_group')->insertBatch($links);
+                if (!empty($values)) {
+                    $this->db->query('INSERT IGNORE INTO tbl_nl_contact_group (contact_id, group_id, insert_on) VALUES ' . implode(',', $values));
+                    $res['list_added'] += (int) $this->db->affectedRows();
                 }
             }
             $this->db->transComplete();

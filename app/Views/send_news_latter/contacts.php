@@ -7,9 +7,9 @@ $qs = array_filter([
 ], static fn ($v) => $v !== null && $v !== '');
 $pageUrl = static function (int $p) use ($qs, $perPage) {
     $q = $qs + ($perPage !== 25 ? ['per_page' => $perPage] : []) + ($p > 1 ? ['page' => $p] : []);
-    return base_url('send_news_latter/contacts') . ($q ? '?' . http_build_query($q) : '');
+    return base_url('newsletter/contacts') . ($q ? '?' . http_build_query($q) : '');
 };
-$exportUrl = base_url('send_news_latter/contacts/export') . ($qs ? '?' . http_build_query($qs) : '');
+$exportUrl = base_url('newsletter/contacts/export') . ($qs ? '?' . http_build_query($qs) : '');
 ?>
 <div class="nl-head">
     <div>
@@ -18,12 +18,12 @@ $exportUrl = base_url('send_news_latter/contacts/export') . ($qs ? '?' . http_bu
     </div>
     <div class="nl-actions">
         <a class="nl-btn" href="<?php echo $exportUrl; ?>"><i class="fas fa-download"></i> Export <?php echo $qs ? 'filtered' : 'all'; ?> (CSV)</a>
-        <a class="nl-btn" href="<?php echo base_url('send_news_latter/contacts/export_suppression'); ?>"><i class="fas fa-ban"></i> Suppression list</a>
-        <a class="nl-btn nl-btn-primary" href="<?php echo base_url('send_news_latter/contacts/add'); ?>"><i class="fas fa-plus"></i> Add contact</a>
+        <a class="nl-btn" href="<?php echo base_url('newsletter/contacts/export_suppression'); ?>"><i class="fas fa-ban"></i> Suppression list</a>
+        <a class="nl-btn nl-btn-primary" href="<?php echo base_url('newsletter/contacts/add'); ?>"><i class="fas fa-plus"></i> Add contact</a>
     </div>
 </div>
 
-<form class="nl-filters" method="get" action="<?php echo base_url('send_news_latter/contacts'); ?>">
+<form class="nl-filters" method="get" action="<?php echo base_url('newsletter/contacts'); ?>">
     <div class="f" style="flex:2;">
         <label>Search</label>
         <input type="text" name="q" value="<?php echo esc($filters['q'] ?? ''); ?>" placeholder="Email, name or phone">
@@ -32,15 +32,15 @@ $exportUrl = base_url('send_news_latter/contacts/export') . ($qs ? '?' . http_bu
         <label>Status</label>
         <select name="status">
             <option value="">All statuses</option>
-            <?php foreach (Nl_contact_model::STATUSES as $k => $label): ?>
+            <?php foreach (Nl_contact_model::STATUSES as $k => $label): if ($k === 'pending' && empty($counts['pending']) && $filters['status'] !== 'pending') { continue; } ?>
                 <option value="<?php echo $k; ?>" <?php echo $filters['status'] === $k ? 'selected' : ''; ?>><?php echo esc($label); ?> (<?php echo number_format($counts[$k]); ?>)</option>
             <?php endforeach; ?>
         </select>
     </div>
     <div class="f">
-        <label>Group</label>
+        <label>List</label>
         <select name="group_id">
-            <option value="">All groups</option>
+            <option value="">All lists</option>
             <?php foreach ($groups as $g): ?>
                 <option value="<?php echo (int) $g['id']; ?>" <?php echo (int) $filters['group_id'] === (int) $g['id'] ? 'selected' : ''; ?>><?php echo esc($g['name']); ?></option>
             <?php endforeach; ?>
@@ -57,14 +57,14 @@ $exportUrl = base_url('send_news_latter/contacts/export') . ($qs ? '?' . http_bu
     </div>
     <div style="display:flex;gap:8px;">
         <button class="nl-btn nl-btn-primary" type="submit"><i class="fas fa-filter"></i> Filter</button>
-        <a class="nl-btn nl-btn-outline" href="<?php echo base_url('send_news_latter/contacts'); ?>"><i class="fas fa-undo"></i> Reset</a>
+        <a class="nl-btn nl-btn-outline" href="<?php echo base_url('newsletter/contacts'); ?>"><i class="fas fa-undo"></i> Reset</a>
     </div>
 </form>
 
 <div class="nl-table-wrap">
     <table class="nl-table">
         <thead>
-            <tr><th>Email</th><th>Name</th><th>Phone</th><th>Status</th><th>Groups</th><th>Source</th><th>Added</th><th></th></tr>
+            <tr><th>Email</th><th>Name</th><th>Phone</th><th>Status</th><th>Lists</th><th>Source</th><th>Added</th><th></th></tr>
         </thead>
         <tbody>
         <?php if (empty($rows)): ?>
@@ -72,7 +72,7 @@ $exportUrl = base_url('send_news_latter/contacts/export') . ($qs ? '?' . http_bu
         <?php endif; ?>
         <?php foreach ($rows as $c): ?>
             <tr>
-                <td><a href="<?php echo base_url('send_news_latter/contacts/view/' . $c['id']); ?>" style="font-weight:600;"><?php echo esc($c['email']); ?></a></td>
+                <td><a href="<?php echo base_url('newsletter/contacts/view/' . $c['id']); ?>" style="font-weight:600;"><?php echo esc($c['email']); ?></a></td>
                 <td><?php echo esc(trim($c['first_name'] . ' ' . $c['last_name'])) ?: '&ndash;'; ?></td>
                 <td><?php echo esc($c['phone'] ?? '') ?: '&ndash;'; ?></td>
                 <td><span class="nl-badge nl-st-<?php echo esc($c['status']); ?>"><?php echo esc(Nl_contact_model::STATUSES[$c['status']] ?? $c['status']); ?></span>
@@ -81,7 +81,7 @@ $exportUrl = base_url('send_news_latter/contacts/export') . ($qs ? '?' . http_bu
                 <td class="nl-muted"><?php echo esc($c['source'] ?? ''); ?></td>
                 <td class="nl-muted" style="white-space:nowrap;"><?php echo $c['insert_on'] ? esc(date('d M Y', strtotime($c['insert_on']))) : ''; ?></td>
                 <td style="white-space:nowrap;">
-                    <a class="nl-btn nl-btn-sm" href="<?php echo base_url('send_news_latter/contacts/edit/' . $c['id']); ?>" title="Edit"><i class="fas fa-pen"></i></a>
+                    <a class="nl-btn nl-btn-sm" href="<?php echo base_url('newsletter/contacts/edit/' . $c['id']); ?>" title="Edit"><i class="fas fa-pen"></i></a>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -93,7 +93,7 @@ $exportUrl = base_url('send_news_latter/contacts/export') . ($qs ? '?' . http_bu
     <div>Showing <?php echo $total ? number_format(($page - 1) * $perPage + 1) : 0; ?>&ndash;<?php echo number_format(min($total, $page * $perPage)); ?> of <?php echo number_format($total); ?>
         <span class="pp">&nbsp;·&nbsp; Per page:
         <?php foreach ([25, 50, 100] as $pp): ?>
-            <a class="<?php echo $pp === $perPage ? 'on' : ''; ?>" href="<?php echo base_url('send_news_latter/contacts') . '?' . http_build_query($qs + ['per_page' => $pp]); ?>"><?php echo $pp; ?></a>
+            <a class="<?php echo $pp === $perPage ? 'on' : ''; ?>" href="<?php echo base_url('newsletter/contacts') . '?' . http_build_query($qs + ['per_page' => $pp]); ?>"><?php echo $pp; ?></a>
         <?php endforeach; ?></span>
     </div>
     <div class="pg">

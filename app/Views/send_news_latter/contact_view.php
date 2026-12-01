@@ -25,8 +25,8 @@ $rowsStatus = [
            <?php foreach ($groups as $g): ?> <span class="nl-badge nl-badge-plain nl-st-group"><?php echo esc($g['name']); ?></span><?php endforeach; ?></p>
     </div>
     <div class="nl-actions">
-        <a class="nl-btn" href="<?php echo base_url('send_news_latter/contacts'); ?>">Back to contacts</a>
-        <a class="nl-btn nl-btn-primary" href="<?php echo base_url('send_news_latter/contacts/edit/' . $c['id']); ?>"><i class="fas fa-pen"></i> Edit</a>
+        <a class="nl-btn" href="<?php echo base_url('newsletter/contacts'); ?>">Back to contacts</a>
+        <a class="nl-btn nl-btn-primary" href="<?php echo base_url('newsletter/contacts/edit/' . $c['id']); ?>"><i class="fas fa-pen"></i> Edit</a>
     </div>
 </div>
 

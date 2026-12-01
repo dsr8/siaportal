@@ -18,11 +18,11 @@ $checked = is_array($oldGroups) ? array_map('intval', $oldGroups) : $groupIds;
         <p><?php echo $isEdit ? esc($contact['email']) : 'Manually add one contact. No email is sent.'; ?></p>
     </div>
     <div class="nl-actions">
-        <a class="nl-btn" href="<?php echo base_url($isEdit ? 'send_news_latter/contacts/view/' . $contact['id'] : 'send_news_latter/contacts'); ?>">Cancel</a>
+        <a class="nl-btn" href="<?php echo base_url($isEdit ? 'newsletter/contacts/view/' . $contact['id'] : 'newsletter/contacts'); ?>">Cancel</a>
     </div>
 </div>
 
-<form class="nl-card" method="post" action="<?php echo base_url('send_news_latter/contacts/save'); ?>">
+<form class="nl-card" method="post" action="<?php echo base_url('newsletter/contacts/save'); ?>">
     <?php if ($isEdit): ?><input type="hidden" name="id" value="<?php echo (int) $contact['id']; ?>"><?php endif; ?>
     <div class="form-row">
         <div><label>Email *</label><input type="email" name="email" required maxlength="191" value="<?php echo esc($val('email')); ?>"></div>
@@ -55,9 +55,9 @@ $checked = is_array($oldGroups) ? array_map('intval', $oldGroups) : $groupIds;
         </div>
     </div>
 
-    <label>Groups</label>
+    <label>Lists</label>
     <?php if (empty($groups)): ?>
-        <p class="nl-muted">No groups yet. <a href="<?php echo base_url('send_news_latter/groups'); ?>">Create groups</a> first.</p>
+        <p class="nl-muted">No lists yet. <a href="<?php echo base_url('newsletter/groups'); ?>">Create lists</a> first.</p>
     <?php else: ?>
         <div style="display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:16px;">
             <?php foreach ($groups as $g): ?>

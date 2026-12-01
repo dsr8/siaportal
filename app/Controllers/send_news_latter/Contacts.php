@@ -2,6 +2,7 @@
 
 use App\Models\send_news_latter\Nl_contact_model;
 use App\Models\send_news_latter\Nl_group_model;
+use App\Models\send_news_latter\Nl_sync_model;
 
 class Contacts extends NlBaseController
 {
@@ -10,12 +11,24 @@ class Contacts extends NlBaseController
     private function filtersFromGet(): array
     {
         $get = $this->request->getGet();
-        return [
+        $date = static function ($v) {
+            $v = trim((string) $v);
+            return preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? $v : null;
+        };
+        $source = trim((string) ($get['source'] ?? '')) ?: null;
+        $f = [
             'q'        => trim((string) ($get['q'] ?? '')) ?: null,
             'status'   => isset(Nl_contact_model::STATUSES[$get['status'] ?? '']) ? $get['status'] : null,
             'group_id' => (int) ($get['group_id'] ?? 0) ?: null,
-            'source'   => trim((string) ($get['source'] ?? '')) ?: null,
+            'source'   => $source,
+            'from'     => $date($get['from'] ?? ''), // date added to the newsletter
+            'to'       => $date($get['to'] ?? ''),
         ];
+        if ($source === 'crm_all') { // Contact Sync download: every CRM list together
+            $f['source']  = null;
+            $f['sources'] = array_column(Nl_sync_model::SOURCES, 1);
+        }
+        return $f;
     }
 
     public function index()
@@ -57,7 +70,7 @@ class Contacts extends NlBaseController
         if ($id) {
             $contact = $Contact->find((int) $id);
             if (!$contact) {
-                return redirect()->to(base_url('send_news_latter/contacts'))->with('error', 'Contact not found.');
+                return redirect()->to(base_url('newsletter/contacts'))->with('error', 'Contact not found.');
             }
             $groupIds = $Contact->getGroupIds((int) $id);
         }
@@ -74,7 +87,7 @@ class Contacts extends NlBaseController
             return $this->toLogin();
         }
         if (!$this->isPost()) {
-            return redirect()->to(base_url('send_news_latter/contacts'));
+            return redirect()->to(base_url('newsletter/contacts'));
         }
 
         $id   = (int) ($this->request->getPost('id') ?? 0) ?: null;
@@ -84,7 +97,7 @@ class Contacts extends NlBaseController
         if (!$ok) {
             return redirect()->back()->withInput()->with('error', $result);
         }
-        return redirect()->to(base_url('send_news_latter/contacts/view/' . $result))->with('message', 'Contact saved.');
+        return redirect()->to(base_url('newsletter/contacts/view/' . $result))->with('message', 'Contact saved.');
     }
 
     public function view($id = null)
@@ -95,7 +108,7 @@ class Contacts extends NlBaseController
         $Contact = new Nl_contact_model();
         $contact = $Contact->find((int) $id);
         if (!$contact) {
-            return redirect()->to(base_url('send_news_latter/contacts'))->with('error', 'Contact not found.');
+            return redirect()->to(base_url('newsletter/contacts'))->with('error', 'Contact not found.');
         }
         $groupIds = $Contact->getGroupIds((int) $id);
         $groups   = array_filter((new Nl_group_model())->getOptions(), static fn ($g) => in_array((int) $g['id'], $groupIds, true));
@@ -139,10 +152,16 @@ class Contacts extends NlBaseController
         }
         set_time_limit(0);
         $rows = [];
-        (new Nl_contact_model())->eachForExport($this->filtersFromGet(), function ($c) use (&$rows) {
+        $f = $this->filtersFromGet();
+        (new Nl_contact_model())->eachForExport($f, function ($c) use (&$rows) {
             $rows[] = $this->exportRow($c);
         });
-        return $this->csvDownload('newsletter_contacts_' . date('Ymd_His') . '.csv', self::EXPORT_HEADER, $rows);
+        // e.g. newsletter_contacts_crm_new_admission_2026-11-01_to_2026-11-25_20261125_2300.csv
+        $name = 'newsletter_contacts'
+            . ($f['source'] ? '_' . preg_replace('/[^a-z0-9_]+/i', '', $f['source']) : (!empty($f['sources']) ? '_all_crm_lists' : ''))
+            . ($f['from'] || $f['to'] ? '_' . ($f['from'] ?: 'start') . '_to_' . ($f['to'] ?: 'today') : '')
+            . '_' . date('Ymd_His') . '.csv';
+        return $this->csvDownload($name, self::EXPORT_HEADER, $rows);
     }
 
     // Suppression list = every unsubscribed, hard-bounced and complained contact.
