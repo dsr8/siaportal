@@ -47,10 +47,12 @@ if ($f['campaign'] === '0') {
     </div>
 </div>
 
-<form class="nl-filters" method="get" action="<?php echo base_url('newsletter/reports/consent'); ?>">
-    <div class="f"><label>From</label><input type="date" name="from" value="<?php echo esc($f['from']); ?>"></div>
-    <div class="f"><label>To</label><input type="date" name="to" value="<?php echo esc($f['to']); ?>"></div>
-    <div class="f" style="align-self:flex-end;"><button class="nl-btn nl-btn-primary" type="submit">Show</button></div>
+<?php // Phone: From / To / Show sit behind the "Filters" button; the quick ranges stay visible (CSS top.php, toggle bottom.php). ?>
+<form class="nl-filters nl-filters-collapse" method="get" action="<?php echo base_url('newsletter/reports/consent'); ?>">
+    <button type="button" class="nl-btn nl-filters-toggle" aria-expanded="false"><i class="fas fa-sliders-h"></i> Filters</button>
+    <div class="f nl-fx"><label>From</label><input type="date" name="from" value="<?php echo esc($f['from']); ?>"></div>
+    <div class="f nl-fx"><label>To</label><input type="date" name="to" value="<?php echo esc($f['to']); ?>"></div>
+    <div class="f nl-fx" style="align-self:flex-end;"><button class="nl-btn nl-btn-primary" type="submit">Show</button></div>
     <div class="f" style="align-self:flex-end;flex:2;">
         <div class="rp-ch">
             <?php foreach (['Today' => [date('Y-m-d'), date('Y-m-d')], 'Last 7 days' => [date('Y-m-d', strtotime('-6 days')), date('Y-m-d')],

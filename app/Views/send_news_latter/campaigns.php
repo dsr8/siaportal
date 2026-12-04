@@ -23,14 +23,16 @@ $all = array_sum($counts);
     <?php endforeach; ?>
 </nav>
 
-<form class="nl-filters" method="get" action="<?php echo $base; ?>">
+<?php // Phone: the search sits behind the "Filters" button (CSS top.php, toggle bottom.php). ?>
+<form class="nl-filters nl-filters-collapse" method="get" action="<?php echo $base; ?>">
     <?php if ($filters['status']): ?><input type="hidden" name="status" value="<?php echo esc($filters['status']); ?>"><?php endif; ?>
-    <div class="f">
+    <button type="button" class="nl-btn nl-filters-toggle" aria-expanded="false"><i class="fas fa-sliders-h"></i> Filters<?php if ($filters['q']): ?> <span class="nl-fcount">1</span><?php endif; ?></button>
+    <div class="f nl-fx">
         <label>Search</label>
         <input type="text" name="q" value="<?php echo esc((string) $filters['q']); ?>" placeholder="Campaign name or subject">
     </div>
-    <button class="nl-btn nl-btn-primary" type="submit"><i class="fas fa-search"></i> Search</button>
-    <?php if ($filters['q']): ?><a class="nl-btn" href="<?php echo $url(['q' => null, 'page' => null]); ?>" style="align-items:center;">Clear</a><?php endif; ?>
+    <button class="nl-btn nl-btn-primary nl-fx" type="submit"><i class="fas fa-search"></i> Search</button>
+    <?php if ($filters['q']): ?><a class="nl-btn nl-fx" href="<?php echo $url(['q' => null, 'page' => null]); ?>" style="align-items:center;">Clear</a><?php endif; ?>
 </form>
 
 <div class="nl-table-wrap">
