@@ -193,11 +193,14 @@ if (!function_exists('nl_icon')) {
                 .nl-actions > form .nl-btn { width: 100%; }
                 .nl-btn { padding: 9px 12px; font-size: 13px; }
                 .nl-btn-sm { padding: 6px 10px; font-size: 12px; }
-                /* Tabs stay on one line and scroll sideways instead of breaking into many rows */
-                .nl-tabs, .nl-subtabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-                .nl-tabs::-webkit-scrollbar, .nl-subtabs::-webkit-scrollbar { display: none; }
-                .nl-tabs a, .nl-subtabs a { white-space: nowrap; flex-shrink: 0; }
-                .nl-tabs a { padding: 9px 12px; }
+                /* Main tabs: all fit on one line (Back becomes just an arrow, the tabs share the width) */
+                .nl-tabs { flex-wrap: nowrap; gap: 0; }
+                .nl-tabs a { flex: 1 1 auto; text-align: center; white-space: nowrap; padding: 9px 4px; font-size: 12.5px; }
+                .nl-tabs a.nl-back { flex: 0 0 auto; margin: 0 6px 4px 0; padding: 6px 10px; font-size: 0; gap: 0; }
+                .nl-tabs a.nl-back svg, .nl-tabs a.nl-back i { font-size: 13px; }
+                /* Contacts pill tabs: wrap onto a second line so nothing is cut off */
+                .nl-subtabs { flex-wrap: wrap; gap: 6px; }
+                .nl-subtabs a { flex: 1 1 auto; justify-content: center; white-space: nowrap; padding: 7px 10px; font-size: 12.5px; }
                 .nl-tabs + .nl-subtabs { margin-top: -10px; }
                 .nl-card { padding: 14px; border-radius: 12px; margin-bottom: 14px; }
                 .nl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
@@ -228,7 +231,10 @@ if (!function_exists('nl_icon')) {
                 .nl-table td { overflow-wrap: anywhere; }   /* long emails / reasons break instead of pushing the page wide */
                 .nl-table.nl-stack thead, .nl-table.nl-stack tr.nl-hdrow { display: none; }
                 .nl-table.nl-stack, .nl-table.nl-stack tbody, .nl-table.nl-stack tr, .nl-table.nl-stack td { display: block; width: 100% !important; }
-                .nl-table.nl-stack tr { border-bottom: 1px solid #eef0f2; padding: 10px 14px; }
+                .nl-table.nl-stack tr { border-bottom: 1px solid #eef0f2; padding: 10px 14px;
+                                        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+                /* title, buttons and "nothing found" rows use the full card width; other values sit two per line */
+                .nl-table.nl-stack td:first-child, .nl-table.nl-stack td[data-label=""], .nl-table.nl-stack td[colspan] { grid-column: 1 / -1; }
                 .nl-table.nl-stack tr:last-child { border-bottom: none; }
                 .nl-table.nl-stack td { border: none !important; padding: 5px 0; text-align: left !important; white-space: normal !important;
                                         min-width: 0 !important; max-width: none !important; overflow-wrap: anywhere; font-size: 13px; }
