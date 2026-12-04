@@ -196,8 +196,9 @@ if (!function_exists('nl_icon')) {
                 .nl-actions > form .nl-btn { width: 100%; }
                 .nl-btn { padding: 9px 12px; font-size: 13px; }
                 .nl-btn-sm { padding: 6px 10px; font-size: 12px; }
-                /* Main tabs: all fit on one line (Back becomes just an arrow, the tabs share the width) */
-                .nl-tabs { flex-wrap: nowrap; gap: 0; }
+                /* Main tabs: all fit on one line (Back becomes just an arrow, the tabs share the width).
+                   Longer tab rows (e.g. the status tabs on Newsletters) go onto a second line instead of being cut off. */
+                .nl-tabs { flex-wrap: wrap; gap: 0; }
                 .nl-tabs a { flex: 1 1 auto; text-align: center; white-space: nowrap; padding: 9px 4px; font-size: 12.5px; }
                 .nl-tabs a.nl-back { flex: 0 0 auto; margin: 0 6px 4px 0; padding: 6px 10px; font-size: 0; gap: 0; }
                 .nl-tabs a.nl-back svg, .nl-tabs a.nl-back i { font-size: 13px; }
@@ -230,6 +231,8 @@ if (!function_exists('nl_icon')) {
                 .nl-head > div:first-child::before { width: 38px; height: 38px; }
                 .nl-head h1 { font-size: 17px; }
                 .nl-stat .v { font-size: 18px; }
+                .nl-tabs a { font-size: 11.5px; padding: 9px 3px; }   /* small phones: Back + 4 tabs still on one line */
+                .nl-tabs a.nl-back { padding: 6px 8px; margin-right: 4px; }
             }
             /* ── Phone: every table row becomes a card; each cell shows its column name above the value.
                   bottom.php JS adds .nl-stack + data-label from the header row (tables without a header stay as they are;
