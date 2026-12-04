@@ -155,6 +155,9 @@ if (!function_exists('nl_icon')) {
             .nl-filters .f input[type=text], .nl-filters .f select { border: none; background: transparent; padding: 0; height: 20px; font-size: 13px; font-weight: 700; color: #1f2430; width: 100%; }
             .nl-filters .f input::placeholder { color: #9aa0aa; font-weight: 600; }
             .nl-filters .nl-btn { padding: 0 22px; min-height: 48px; }
+            /* "Filters" button (form.nl-filters-collapse): only on phones, see the mobile section */
+            .nl-filters-toggle { display: none !important; }
+            .nl-fcount { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #F15B62; color: #fff; font-size: 11px; font-weight: 800; }
 
             .nl label { font-size: 12.5px; font-weight: 700; color: #374151; margin: 0 0 5px; }
             .nl input[type=text], .nl input[type=email], .nl select, .nl textarea { width: 100%; height: 40px; border: 1px solid #e6e8eb; border-radius: 9px; padding: 0 12px; font-size: 13px; background: #fff; color: #1f2430; transition: border-color .15s ease, box-shadow .15s ease; }
@@ -214,6 +217,10 @@ if (!function_exists('nl_icon')) {
                 .nl-filters { gap: 8px; }
                 .nl-filters .f { flex: 1 1 100%; min-width: 0; }
                 .nl-filters .nl-btn { min-height: 42px; flex: 1 1 auto; justify-content: center; }
+                /* Search stays visible; Status / List / Source + Filter / Reset open from the "Filters" button */
+                .nl-filters-collapse .nl-filters-toggle { display: inline-flex !important; flex: 0 0 auto; padding: 0 14px; }
+                .nl-filters-collapse .nl-filters-toggle[aria-expanded="true"] { background: #fdeeef; border-color: #f8c9cc; color: #F15B62; }
+                .nl-filters-collapse:not(.open) .nl-fx { display: none !important; }
                 .nl .form-row { grid-template-columns: 1fr; gap: 12px; }
                 .nl-pg { justify-content: center; padding: 12px; }
                 .nl-flash { padding: 10px 14px; font-size: 13px; }

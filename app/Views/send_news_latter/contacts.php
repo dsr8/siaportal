@@ -23,12 +23,15 @@ $exportUrl = base_url('newsletter/contacts/export') . ($qs ? '?' . http_build_qu
     </div>
 </div>
 
-<form class="nl-filters" method="get" action="<?php echo base_url('newsletter/contacts'); ?>">
+<?php // Phone: Status / List / Source sit behind the "Filters" button (CSS top.php, toggle bottom.php); the number shows how many are set.
+$nlActiveF = count(array_filter([$filters['status'], $filters['group_id'], $filters['source']], static fn ($v) => $v !== null && $v !== '')); ?>
+<form class="nl-filters nl-filters-collapse" method="get" action="<?php echo base_url('newsletter/contacts'); ?>">
     <div class="f" style="flex:2;">
         <label>Search</label>
         <input type="text" name="q" value="<?php echo esc($filters['q'] ?? ''); ?>" placeholder="Email, name or phone">
     </div>
-    <div class="f">
+    <button type="button" class="nl-btn nl-filters-toggle" aria-expanded="false"><i class="fas fa-sliders-h"></i> Filters<?php if ($nlActiveF): ?> <span class="nl-fcount"><?php echo $nlActiveF; ?></span><?php endif; ?></button>
+    <div class="f nl-fx">
         <label>Status</label>
         <select name="status">
             <option value="">All statuses</option>
@@ -37,7 +40,7 @@ $exportUrl = base_url('newsletter/contacts/export') . ($qs ? '?' . http_build_qu
             <?php endforeach; ?>
         </select>
     </div>
-    <div class="f">
+    <div class="f nl-fx">
         <label>List</label>
         <select name="group_id">
             <option value="">All lists</option>
@@ -46,7 +49,7 @@ $exportUrl = base_url('newsletter/contacts/export') . ($qs ? '?' . http_build_qu
             <?php endforeach; ?>
         </select>
     </div>
-    <div class="f">
+    <div class="f nl-fx">
         <label>Source</label>
         <select name="source">
             <option value="">All sources</option>
@@ -55,7 +58,7 @@ $exportUrl = base_url('newsletter/contacts/export') . ($qs ? '?' . http_build_qu
             <?php endforeach; ?>
         </select>
     </div>
-    <div style="display:flex;gap:8px;">
+    <div class="nl-fx" style="display:flex;gap:8px;">
         <button class="nl-btn nl-btn-primary" type="submit"><i class="fas fa-filter"></i> Filter</button>
         <a class="nl-btn nl-btn-outline" href="<?php echo base_url('newsletter/contacts'); ?>"><i class="fas fa-undo"></i> Reset</a>
     </div>

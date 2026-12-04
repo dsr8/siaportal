@@ -16,6 +16,12 @@
                     .then(function (result) { if (result.value) { form.dataset.confirmed = '1'; form.submit(); } });
             });
 
+            // Phone: "Filters" button opens / closes Status, List, Source (form.nl-filters-collapse; CSS in top.php)
+            $(document).on('click', '.nl-filters-toggle', function () {
+                var open = $(this).closest('form').toggleClass('open').hasClass('open');
+                this.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+
             // Phone view: tables become cards (CSS in top.php, max-width 640px). The column names come from the header row
             // (<thead>, or a first row made only of <th>) onto every cell as data-label, and the table gets .nl-stack.
             // Skipped: tables with no header row (e.g. key / value detail tables) and .sa-table (Automatic Sync has its own).
