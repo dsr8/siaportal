@@ -35,7 +35,7 @@ class Sync extends NlBaseController
         ]);
     }
 
-    // First-time choice for one source: from_now | load_existing.
+    // Start one source: always "from now" — old records are never loaded (agreed: no full sync / reload of cleaned data).
     public function start()
     {
         if (!$this->isAuthorized()) {
@@ -44,25 +44,20 @@ class Sync extends NlBaseController
         if (!$this->isPost()) {
             return redirect()->to(base_url('newsletter/sync'));
         }
-        $ok = (new Nl_sync_model())->startSource((string) $this->request->getPost('source_key'), (string) $this->request->getPost('mode'));
+        $ok = (new Nl_sync_model())->startSource((string) $this->request->getPost('source_key'), 'from_now');
         return redirect()->to(base_url('newsletter/sync'))
             ->with($ok ? 'message' : 'error', $ok ? 'Sync started for this list. Click "Run sync now" or wait for the cron.' : 'Could not start sync for this list.');
     }
 
-    // A list started "from now" can still load its older records later.
+    // Turned off: loading a source's old records is not allowed (agreed: only new records from the start date;
+    // the old data is already cleaned). Selected older contacts can be added with "Upload Emails" if ever needed.
     public function load_existing()
     {
         if (!$this->isAuthorized()) {
             return $this->toLogin();
         }
-        if (!$this->isPost()) {
-            return redirect()->to(base_url('newsletter/sync'));
-        }
-        $ok = (new Nl_sync_model())->loadExistingLater((string) $this->request->getPost('source_key'));
-        return redirect()->to(base_url('newsletter/sync'))
-            ->with($ok ? 'message' : 'error', $ok
-                ? 'Existing records will be loaded on the next run. Click "Run sync now" or wait for the cron.'
-                : 'Could not switch this list. A sync may be running — try again in a minute.');
+        return redirect()->to(base_url('newsletter/sync/auto'))
+            ->with('error', 'Loading old records is turned off — only new records from each list\'s start date are synced. Add selected older contacts with Upload Emails.');
     }
 
     // "Add to list" for one CRM list: tick + choose a newsletter list (or untick to stop).

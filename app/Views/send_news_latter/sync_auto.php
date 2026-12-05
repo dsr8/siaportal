@@ -138,20 +138,23 @@ $cardIcon = ['new' => 'plus', 'existing' => 'user', 'repeated' => 'copy', 'unsub
 </div>
 
 <h3 id="emails" style="font-size:15px;font-weight:800;margin:4px 0 10px;scroll-margin-top:80px;">Synced emails</h3>
-<form class="nl-filters" method="get" action="<?php echo $base; ?>#emails">
+<?php // Phone: From / To / Source / Result sit behind the "Filters" button (CSS top.php, toggle bottom.php); search stays visible.
+$saActiveF = count(array_filter([$f['from'], $f['to'], $f['source'], $f['result']], static function ($v) { return $v !== ''; })); ?>
+<form class="nl-filters nl-filters-collapse" method="get" action="<?php echo $base; ?>#emails">
     <div class="f" style="flex:2;"><label>Search</label><input type="text" name="q" value="<?php echo esc($f['q']); ?>" placeholder="<?php echo $failedView ? 'Text in the failure reason' : 'Email or name'; ?>"></div>
-    <div class="f"><label>From</label><input type="date" name="from" value="<?php echo esc($f['from']); ?>" max="<?php echo date('Y-m-d'); ?>"></div>
-    <div class="f"><label>To</label><input type="date" name="to" value="<?php echo esc($f['to']); ?>" max="<?php echo date('Y-m-d'); ?>"></div>
-    <div class="f"><label>Source</label>
+    <button type="button" class="nl-btn nl-filters-toggle" aria-expanded="false"><i class="fas fa-sliders-h"></i> Filters<?php if ($saActiveF): ?> <span class="nl-fcount"><?php echo $saActiveF; ?></span><?php endif; ?></button>
+    <div class="f nl-fx"><label>From</label><input type="date" name="from" value="<?php echo esc($f['from']); ?>" max="<?php echo date('Y-m-d'); ?>"></div>
+    <div class="f nl-fx"><label>To</label><input type="date" name="to" value="<?php echo esc($f['to']); ?>" max="<?php echo date('Y-m-d'); ?>"></div>
+    <div class="f nl-fx"><label>Source</label>
         <select name="source"><option value="">All sources</option>
             <?php foreach (Nl_sync_model::SOURCES as $k => $s): ?><option value="<?php echo esc($k); ?>" <?php echo $f['source'] === $k ? 'selected' : ''; ?>><?php echo esc($s[0]); ?></option><?php endforeach; ?>
         </select></div>
-    <div class="f"><label>Result</label>
+    <div class="f nl-fx"><label>Result</label>
         <select name="result"><option value="">All results</option>
             <?php foreach (Nl_sync_report_model::AUTO_RESULTS as $k => $r): ?><option value="<?php echo esc($k); ?>" <?php echo $f['result'] === $k ? 'selected' : ''; ?>><?php echo esc($r[0]); ?></option><?php endforeach; ?>
         </select></div>
-    <button class="nl-btn nl-btn-primary" type="submit"><i class="fas fa-filter"></i> Filter</button>
-    <a class="nl-btn" href="<?php echo $base; ?>#emails"><i class="fas fa-undo"></i> Reset</a>
+    <button class="nl-btn nl-btn-primary nl-fx" type="submit"><i class="fas fa-filter"></i> Filter</button>
+    <a class="nl-btn nl-fx" href="<?php echo $base; ?>#emails"><i class="fas fa-undo"></i> Reset</a>
 </form>
 
 <div class="nl-table-wrap" style="margin-bottom:28px;">
