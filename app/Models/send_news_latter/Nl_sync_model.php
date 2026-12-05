@@ -217,6 +217,44 @@ class Nl_sync_model extends Model
     }
 
     /**
+     * Agreed sync start date, set once per server in .env:  nl.sync_start_date = 2026-12-01
+     * Records made before it are never synced (that data is already cleaned). Not set, not a real YYYY-MM-DD date,
+     * or more than 92 days back (most likely a typo — it would pull in old records) = not used: sources then
+     * start "from now" as before.
+     */
+    public function agreedStart(): ?string
+    {
+        $d = trim((string) env('nl.sync_start_date', ''));
+        if ($d === '') {
+            return null;
+        }
+        $t = strtotime($d);
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) || $t === false || date('Y-m-d', $t) !== $d) {
+            log_message('error', 'Newsletter sync: nl.sync_start_date "' . $d . '" is not a valid YYYY-MM-DD date - ignored.');
+            return null;
+        }
+        if ($t < strtotime('-92 days', strtotime('today'))) {
+            log_message('error', 'Newsletter sync: nl.sync_start_date ' . $d . ' is more than 92 days back - ignored (old records are never reloaded).');
+            return null;
+        }
+        return $d;
+    }
+
+    /**
+     * Highest id of this source made before $date (only rows with a real date count — empty / 0000-00-00 dates
+     * are ignored). Rows up to it are skipped, newer rows are synced. If no dated row is older than $date, the
+     * highest id now is used (same as "from now"), so a table with missing dates can never pull in its old rows.
+     */
+    private function boundaryId(string $key, string $date): int
+    {
+        [, , $table, $where] = self::SOURCES[$key];
+        $b = $this->db->query("SELECT MAX(id) AS b FROM {$table} WHERE ({$where})
+            AND LEFT(insert_on, 10) >= '1971-01-01' AND LEFT(insert_on, 10) < ?", [$date])->getRow()->b;
+        $max = $this->maxId($key);
+        return $b === null ? $max : min((int) $b, $max);
+    }
+
+    /**
      * First-time choice per source: 'from_now' (skip everything already in the CRM —
      * the old CRM database is not imported again) or 'load_existing' (sync all rows).
      */
@@ -228,9 +266,13 @@ class Nl_sync_model extends Model
         if ($this->db->table($this->table)->where('source_key', $key)->countAllResults() > 0) {
             return false; // already started — never reset silently
         }
+        // "From now" with an agreed start date (already passed): new records from that date on, nothing older.
+        $start   = $mode === 'from_now' ? $this->agreedStart() : null;
+        $useDate = $start !== null && $start . ' 00:00:00' < date('Y-m-d H:i:s');
         $this->db->table($this->table)->insert([
-            'source_key' => $key, 'last_id' => $mode === 'from_now' ? $this->maxId($key) : 0,
-            'started_mode' => $mode, 'started_at' => date('Y-m-d H:i:s'),
+            'source_key' => $key,
+            'last_id' => $mode === 'from_now' ? ($useDate ? $this->boundaryId($key, $start) : $this->maxId($key)) : 0,
+            'started_mode' => $mode, 'started_at' => $useDate ? $start . ' 00:00:00' : date('Y-m-d H:i:s'),
         ]);
         return true;
     }
@@ -257,12 +299,19 @@ class Nl_sync_model extends Model
     }
 
     // Rows (id ASC) newer than $afterId (and up to $upToId when given), turned into import rows.
-    // Alternate emails become their own rows.
-    private function fetchRows(string $key, int $afterId, ?int $upToId = null): array
+    // Alternate emails become their own rows. $skipSynced: leave out CRM rows this source already synced
+    // (in the sync log) — so moving a bookmark back to the agreed start date never reads a row twice.
+    private function fetchRows(string $key, int $afterId, ?int $upToId = null, bool $skipSynced = false): array
     {
         [, , $table, $where, $select] = self::SOURCES[$key];
-        $sql  = "SELECT {$select} FROM {$table} WHERE ({$where}) AND id > ?" . ($upToId !== null ? ' AND id <= ?' : '') . ' ORDER BY id ASC LIMIT ' . self::BATCH;
-        $raw  = $this->db->query($sql, $upToId !== null ? [$afterId, $upToId] : [$afterId])->getResultArray();
+        $sql  = "SELECT {$select} FROM {$table} WHERE ({$where}) AND id > ?" . ($upToId !== null ? ' AND id <= ?' : '')
+            . ($skipSynced ? ' AND NOT EXISTS (SELECT 1 FROM ' . self::ROW_TABLE . " sr WHERE sr.source_key = ? AND sr.crm_id = {$table}.id)" : '')
+            . ' ORDER BY id ASC LIMIT ' . self::BATCH;
+        $bind = $upToId !== null ? [$afterId, $upToId] : [$afterId];
+        if ($skipSynced) {
+            $bind[] = $key;
+        }
+        $raw  = $this->db->query($sql, $bind)->getResultArray();
 
         $rows = [];
         foreach ($raw as $r) {
@@ -303,6 +352,43 @@ class Nl_sync_model extends Model
                 $out[] = $key;
             }
         }
+        foreach ($this->applyAgreedStart() as $key) {
+            $out[] = $key . ' (moved back to the agreed start date)';
+        }
+        return $out;
+    }
+
+    /**
+     * A source started "from now" AFTER the agreed start date (nl.sync_start_date) missed the records made in
+     * between. Once: its bookmark goes back to that date and "since" becomes that date (so the next check finds
+     * nothing to do). Rows it already synced are not read again (runAll skips CRM ids already in the sync log).
+     * Inside the sync lock, so a running sync cannot overwrite the bookmark. Returns the keys moved.
+     */
+    private function applyAgreedStart(): array
+    {
+        $start = $this->agreedStart();
+        if ($start === null || $start . ' 00:00:00' >= date('Y-m-d H:i:s')) {
+            return [];
+        }
+        $late = $this->db->table($this->table)->select('source_key')->where('started_mode', 'from_now')
+            ->where('started_at >', $start . ' 00:00:00')->get()->getResultArray();
+        $late = array_values(array_filter(array_column($late, 'source_key'), static fn ($k) => isset(self::SOURCES[$k])));
+        if (!$late || (int) $this->db->query("SELECT GET_LOCK('nl_contact_sync', 0) AS l")->getRow()->l !== 1) {
+            return []; // nothing to do, or a sync is running — tried again on the next check
+        }
+        $out = [];
+        try {
+            foreach ($late as $key) {
+                $this->db->query('UPDATE ' . $this->table . ' SET last_id = LEAST(last_id, ?), started_at = ?
+                    WHERE source_key = ? AND started_mode = \'from_now\' AND started_at > ?',
+                    [$this->boundaryId($key, $start), $start . ' 00:00:00', $key, $start . ' 00:00:00']);
+                if ($this->db->affectedRows() > 0) {
+                    $out[] = $key;
+                }
+            }
+        } finally {
+            $this->db->query("SELECT RELEASE_LOCK('nl_contact_sync')");
+        }
         return $out;
     }
 
@@ -339,7 +425,7 @@ class Nl_sync_model extends Model
                 }
                 $now = date('Y-m-d H:i:s');
                 try {
-                    $batch = $this->fetchRows($key, (int) $states[$key]['last_id']);
+                    $batch = $this->fetchRows($key, (int) $states[$key]['last_id'], null, true);
                     $res = ['added' => 0, 'updated' => 0, 'list_added' => 0, 'import_id' => null];
                     // "Add to list" ticked: same list checks as an upload (no duplicate in the list,
                     // blocked contacts not added, invalid emails reported).

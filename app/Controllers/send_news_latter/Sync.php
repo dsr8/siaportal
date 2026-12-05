@@ -249,6 +249,7 @@ class Sync extends NlBaseController
             'counts'  => $Rep->autoResultCounts($f),
             'sources' => $Rep->sourceStatus(),
             'lists'   => (new Nl_sync_model())->getAttachedLists(),
+            'agreedStart' => (new Nl_sync_model())->agreedStart(), // .env nl.sync_start_date (null = not set)
             'items'   => $failedView ? array_slice($failures, ($page - 1) * $perPage, $perPage) : $Rep->autoRows($f, $page, $perPage),
             'total'   => $total,
             'page'    => $page,
