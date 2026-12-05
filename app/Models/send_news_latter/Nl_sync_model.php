@@ -216,25 +216,27 @@ class Nl_sync_model extends Model
         return (int) $this->db->query("SELECT COALESCE(MAX(id), 0) AS m FROM {$table} WHERE {$where}")->getRow()->m;
     }
 
+    // Typo guard for the agreed start date: a source is never started / moved back more than this many days
+    // before the day it starts (or started), so e.g. "2025-12-01" instead of "2026-12-01" cannot pull in old records.
+    private const START_MAX_BACK_DAYS = 92;
+
+    /** The .env value as written (Automatic Sync page shows a warning when it is set but not a valid date). */
+    public function agreedStartRaw(): string
+    {
+        return trim((string) env('nl.sync_start_date', ''));
+    }
+
     /**
      * Agreed sync start date, set once per server in .env:  nl.sync_start_date = 2026-12-01
-     * Records made before it are never synced (that data is already cleaned). Not set, not a real YYYY-MM-DD date,
-     * or more than 92 days back (most likely a typo — it would pull in old records) = not used: sources then
-     * start "from now" as before.
+     * Records made before it are never synced (that data is already cleaned). Not set or not a real
+     * YYYY-MM-DD date = not used: sources then start "from now" as before. (No log here: the cron reads it
+     * every minute — the Automatic Sync page shows the warning instead.)
      */
     public function agreedStart(): ?string
     {
-        $d = trim((string) env('nl.sync_start_date', ''));
-        if ($d === '') {
-            return null;
-        }
-        $t = strtotime($d);
+        $d = $this->agreedStartRaw();
+        $t = $d !== '' ? strtotime($d) : false;
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) || $t === false || date('Y-m-d', $t) !== $d) {
-            log_message('error', 'Newsletter sync: nl.sync_start_date "' . $d . '" is not a valid YYYY-MM-DD date - ignored.');
-            return null;
-        }
-        if ($t < strtotime('-92 days', strtotime('today'))) {
-            log_message('error', 'Newsletter sync: nl.sync_start_date ' . $d . ' is more than 92 days back - ignored (old records are never reloaded).');
             return null;
         }
         return $d;
@@ -266,9 +268,11 @@ class Nl_sync_model extends Model
         if ($this->db->table($this->table)->where('source_key', $key)->countAllResults() > 0) {
             return false; // already started — never reset silently
         }
-        // "From now" with an agreed start date (already passed): new records from that date on, nothing older.
+        // "From now" with an agreed start date (already passed, and not more than START_MAX_BACK_DAYS back):
+        // new records from that date on, nothing older.
         $start   = $mode === 'from_now' ? $this->agreedStart() : null;
-        $useDate = $start !== null && $start . ' 00:00:00' < date('Y-m-d H:i:s');
+        $useDate = $start !== null && $start . ' 00:00:00' < date('Y-m-d H:i:s')
+            && strtotime($start) >= strtotime('-' . self::START_MAX_BACK_DAYS . ' days', strtotime('today'));
         $this->db->table($this->table)->insert([
             'source_key' => $key,
             'last_id' => $mode === 'from_now' ? ($useDate ? $this->boundaryId($key, $start) : $this->maxId($key)) : 0,
@@ -370,8 +374,11 @@ class Nl_sync_model extends Model
         if ($start === null || $start . ' 00:00:00' >= date('Y-m-d H:i:s')) {
             return [];
         }
+        // only sources that started up to START_MAX_BACK_DAYS after the date (typo guard, fixed per source — never expires)
         $late = $this->db->table($this->table)->select('source_key')->where('started_mode', 'from_now')
-            ->where('started_at >', $start . ' 00:00:00')->get()->getResultArray();
+            ->where('started_at >', $start . ' 00:00:00')
+            ->where('started_at <', date('Y-m-d', strtotime($start . ' +' . (self::START_MAX_BACK_DAYS + 1) . ' days')) . ' 00:00:00')
+            ->get()->getResultArray();
         $late = array_values(array_filter(array_column($late, 'source_key'), static fn ($k) => isset(self::SOURCES[$k])));
         if (!$late || (int) $this->db->query("SELECT GET_LOCK('nl_contact_sync', 0) AS l")->getRow()->l !== 1) {
             return []; // nothing to do, or a sync is running — tried again on the next check

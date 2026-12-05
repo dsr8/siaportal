@@ -83,7 +83,8 @@ $cardIcon = ['new' => 'plus', 'existing' => 'user', 'repeated' => 'copy', 'unsub
 
 <p class="sa-note">
     Only <b>new records from each list's start date</b> are synced — no full sync and no reload of old records (that data is already cleaned).
-    <?php if (!empty($agreedStart)): ?>Agreed start date: <b><?php echo esc(date('d M Y', strtotime($agreedStart))); ?></b>.<?php endif; ?>
+    <?php if (!empty($agreedStart)): ?>Agreed start date: <b><?php echo esc(date('d M Y', strtotime($agreedStart))); ?></b>.
+    <?php elseif (!empty($agreedStartRaw)): ?><span class="sa-err">Start date "<?php echo esc($agreedStartRaw); ?>" in .env (nl.sync_start_date) is not a valid date (YYYY-MM-DD) — not used.</span><?php endif; ?>
     New people are added as <b>Not subscribed</b>. An email already in the newsletter is never added twice, and an unsubscribed,
     hard-bounced or spam-complaint email always stays blocked.
 </p>
