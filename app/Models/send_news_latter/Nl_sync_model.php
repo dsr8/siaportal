@@ -210,10 +210,12 @@ class Nl_sync_model extends Model
         return (int) $this->db->query("SELECT COUNT(*) AS c FROM {$table} WHERE ({$where}) AND id > ? AND email IS NOT NULL AND TRIM(email) != ''", [$afterId])->getRow()->c;
     }
 
+    // Highest id in the source's whole table (not only this source's rows): every row there now is old, so an old
+    // row that is moved into this source later (e.g. an inquiry changed to "Canada") is never synced.
     private function maxId(string $key): int
     {
-        [, , $table, $where] = self::SOURCES[$key];
-        return (int) $this->db->query("SELECT COALESCE(MAX(id), 0) AS m FROM {$table} WHERE {$where}")->getRow()->m;
+        [, , $table] = self::SOURCES[$key];
+        return (int) $this->db->query("SELECT COALESCE(MAX(id), 0) AS m FROM {$table}")->getRow()->m;
     }
 
     // Typo guard for the agreed start date: a source is never started / moved back more than this many days
@@ -243,15 +245,16 @@ class Nl_sync_model extends Model
     }
 
     /**
-     * Highest id of this source made before $date (only rows with a real date count — empty / 0000-00-00 dates
-     * are ignored). Rows up to it are skipped, newer rows are synced. If no dated row is older than $date, the
-     * highest id now is used (same as "from now"), so a table with missing dates can never pull in its old rows.
+     * Highest id in the source's whole table made before $date (any category — an old row moved into this source
+     * later stays old; only rows with a real date count — empty / 0000-00-00 dates are ignored). Rows up to it are
+     * skipped, newer rows are synced. If no dated row is older than $date, the highest id now is used (same as
+     * "from now"), so a table with missing dates can never pull in its old rows.
      */
     private function boundaryId(string $key, string $date): int
     {
-        [, , $table, $where] = self::SOURCES[$key];
-        $b = $this->db->query("SELECT MAX(id) AS b FROM {$table} WHERE ({$where})
-            AND LEFT(insert_on, 10) >= '1971-01-01' AND LEFT(insert_on, 10) < ?", [$date])->getRow()->b;
+        [, , $table] = self::SOURCES[$key];
+        $b = $this->db->query("SELECT MAX(id) AS b FROM {$table}
+            WHERE LEFT(insert_on, 10) >= '1971-01-01' AND LEFT(insert_on, 10) < ?", [$date])->getRow()->b;
         $max = $this->maxId($key);
         return $b === null ? $max : min((int) $b, $max);
     }
